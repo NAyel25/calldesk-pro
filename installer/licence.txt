@@ -1,0 +1,17 @@
+CALLDESK PRO — Conditions d'utilisation
+
+1. CALLDESK PRO est un téléphone logiciel (softphone) SIP. Les appels vers le réseau téléphonique
+   (fixes et mobiles) sont acheminés par l'opérateur VoIP de votre choix, avec lequel vous avez
+   souscrit un contrat. Les communications vous sont facturées par cet opérateur selon son offre.
+
+2. Appels d'urgence : la disponibilité des numéros d'urgence (112, 15, 17, 18, 114) et la
+   localisation de l'appelant dépendent de votre opérateur VoIP et de votre connexion Internet.
+   En cas de coupure Internet ou électrique, les appels sont impossibles. Conservez un autre
+   moyen d'appel (téléphone mobile) pour les urgences.
+
+3. Données personnelles : vos contacts, votre historique et vos identifiants sont stockés
+   uniquement sur cet ordinateur, chiffrés (AES-256, clé protégée par Windows DPAPI).
+   Aucune donnée n'est transmise à un tiers en dehors de la signalisation nécessaire aux
+   appels avec votre opérateur. Aucune conversation n'est enregistrée.
+
+4. Le logiciel est fourni « en l'état », sans garantie d'aucune sorte.

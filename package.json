@@ -1,0 +1,92 @@
+{
+  "name": "calldesk-pro",
+  "productName": "CALLDESK PRO",
+  "version": "1.0.0",
+  "description": "CALLDESK PRO - Softphone SIP professionnel pour Windows",
+  "author": "CALLDESK PRO",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "dist/main/main.js",
+  "scripts": {
+    "dev": "node scripts/build-main.mjs && concurrently -k \"vite\" \"wait-on tcp:5173 && cross-env VITE_DEV_SERVER_URL=http://localhost:5173 electron .\"",
+    "build:main": "node scripts/build-main.mjs",
+    "build:renderer": "vite build",
+    "build": "npm run typecheck && npm run build:main && npm run build:renderer",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "start": "electron .",
+    "dist:win": "npm run build && electron-builder --win dir --x64 && node scripts/win-resources.cjs && bash scripts/build-installer.sh",
+    "dist:dir": "npm run build && electron-builder --dir",
+    "icons": "node scripts/make-icons.cjs",
+    "e2e": "node scripts/e2e.cjs"
+  },
+  "dependencies": {
+    "sql.js": "^1.17.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@types/sql.js": "^1.16.1",
+    "@vitejs/plugin-react": "^4.7.0",
+    "concurrently": "^10.1.0",
+    "cross-env": "^10.1.0",
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "lucide-react": "^1.86.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "resedit": "^3.1.1",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7",
+    "wait-on": "^9.5.1"
+  },
+  "build": {
+    "appId": "com.calldesk.pro",
+    "productName": "CALLDESK PRO",
+    "copyright": "Copyright © 2026 CALLDESK PRO",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "!dist/**/*.map",
+      "package.json",
+      "!node_modules/sql.js/dist/*.zip",
+      "!node_modules/sql.js/dist/sql-asm*",
+      "!node_modules/sql.js/dist/*debug*",
+      "!node_modules/sql.js/dist/*browser*",
+      "!node_modules/sql.js/dist/*worker*",
+      "!node_modules/sql.js/dist/sql-wasm-inline.js",
+      "!node_modules/sql.js/.devcontainer",
+      "!node_modules/sql.js/*.svg",
+      "!node_modules/sql.js/*.cjs",
+      "!node_modules/sql.js/.*"
+    ],
+    "extraResources": [
+      {
+        "from": "resources",
+        "to": "resources"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false
+    },
+    "electronLanguages": [
+      "fr",
+      "en-US"
+    ]
+  }
+}
