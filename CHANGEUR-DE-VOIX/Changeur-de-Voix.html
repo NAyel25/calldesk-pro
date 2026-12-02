@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changeur de Voix</title>
+<style>
+/* Palette néon nocturne ; sombre par défaut, clair en secours. */
+:root {
+  --bg: #0c0e1a; --bg2: #141830; --card: #181d38; --line: #2a315a;
+  --fg: #eef0ff; --muted: #9aa0c8; --accent: #7c5cff; --accent2: #22d3ee;
+  --good: #34d399; --warn: #fbbf24; --danger: #fb7185;
+  color-scheme: dark;
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #eef1f8; --bg2: #e3e7f4; --card: #ffffff; --line: #d3d9ee;
+    --fg: #171b33; --muted: #5a6090; --accent: #6d4bff; --accent2: #0891b2;
+    color-scheme: light;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: radial-gradient(1200px 600px at 50% -10%, var(--bg2), var(--bg)) fixed;
+  color: var(--fg); font-family: var(--font); line-height: 1.5;
+  padding: 24px max(16px, env(safe-area-inset-right, 0px)) 60px max(16px, env(safe-area-inset-left, 0px));
+}
+.wrap { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+header { text-align: center; display: flex; flex-direction: column; gap: 6px; }
+h1 { margin: 0; font-size: clamp(1.8rem, 6vw, 2.4rem); letter-spacing: -0.02em;
+  background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sub { color: var(--muted); font-size: .95rem; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+.start-card { display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.mic-btn {
+  font: inherit; font-size: 1.1rem; font-weight: 700; color: #fff; cursor: pointer;
+  border: 0; border-radius: 999px; padding: 16px 34px; width: 100%; max-width: 360px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2)); box-shadow: 0 8px 30px -8px var(--accent);
+  transition: transform .1s, filter .2s;
+}
+.mic-btn:hover { filter: brightness(1.08); }
+.mic-btn:active { transform: scale(.98); }
+.mic-btn.on { background: linear-gradient(90deg, var(--danger), #f43f5e); box-shadow: 0 8px 30px -8px var(--danger); }
+.status { font-size: .9rem; color: var(--muted); min-height: 1.2em; text-align: center; }
+.status.live { color: var(--good); font-weight: 600; }
+.status.err { color: var(--danger); font-weight: 600; }
+
+.meter { width: 100%; max-width: 360px; height: 10px; border-radius: 999px; background: var(--bg); overflow: hidden; border: 1px solid var(--line); }
+.meter > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--good), var(--warn), var(--danger)); transition: width .05s linear; }
+
+.hint { background: color-mix(in srgb, var(--warn) 16%, transparent); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); color: var(--fg); border-radius: 12px; padding: 10px 14px; font-size: .88rem; }
+
+h2 { margin: 0 0 12px; font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; }
+.preset {
+  font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--bg2); color: var(--fg);
+  border-radius: 12px; padding: 12px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  transition: border-color .15s, transform .1s;
+}
+.preset:hover { transform: translateY(-2px); }
+.preset .emo { font-size: 1.6rem; line-height: 1; }
+.preset .nm { font-size: .8rem; font-weight: 600; }
+.preset.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+
+.row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.row + .row { margin-top: 14px; }
+.row label.cap { min-width: 92px; font-weight: 600; font-size: .9rem; }
+input[type=range] { flex: 1; min-width: 140px; accent-color: var(--accent); }
+.val { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 72px; text-align: right; font-size: .88rem; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  font: inherit; font-size: .85rem; cursor: pointer; border: 1px solid var(--line); background: var(--bg2);
+  color: var(--fg); border-radius: 999px; padding: 7px 14px; transition: all .15s;
+}
+.chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.toggle .lab { display: flex; flex-direction: column; }
+.toggle .lab small { color: var(--muted); font-size: .8rem; }
+.sw { position: relative; width: 48px; height: 28px; flex: none; }
+.sw input { opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.sw span { position: absolute; inset: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; transition: .2s; pointer-events: none; }
+.sw span::after { content: ""; position: absolute; width: 20px; height: 20px; border-radius: 50%; background: var(--muted); top: 3px; left: 3px; transition: .2s; }
+.sw input:checked + span { background: color-mix(in srgb, var(--accent) 40%, transparent); border-color: var(--accent); }
+.sw input:checked + span::after { left: 23px; background: var(--accent); }
+
+.rec-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.btn { font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; border: 1px solid var(--accent); color: var(--accent); background: transparent; border-radius: 10px; padding: 9px 16px; }
+.btn:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.btn[disabled] { opacity: .4; cursor: not-allowed; }
+.btn.rec { border-color: var(--danger); color: var(--danger); }
+audio { width: 100%; margin-top: 10px; }
+a.dl { color: var(--accent2); font-size: .85rem; }
+
+details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 4px 16px; }
+details summary { cursor: pointer; font-weight: 600; padding: 12px 0; }
+details ol { margin: 0 0 12px; padding-left: 1.2em; color: var(--muted); font-size: .9rem; display: flex; flex-direction: column; gap: 6px; }
+details b { color: var(--fg); }
+footer { text-align: center; color: var(--muted); font-size: .8rem; }
+button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎙️ Changeur de Voix</h1>
+    <div class="sub">Transforme ta voix en direct : grave, aigüe, robot, alien… Mets un casque et clique sur Démarrer.</div>
+  </header>
+
+  <div class="card start-card">
+    <button id="mic" class="mic-btn" type="button">▶ Démarrer le micro</button>
+    <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+    <div id="status" class="status">Micro éteint.</div>
+  </div>
+
+  <div class="hint" id="hpHint">🎧 <b>Important :</b> mets un casque avant d'activer « Je m'entends », sinon le micro capte les haut-parleurs et ça siffle.</div>
+
+  <div class="card">
+    <h2>Voix prédéfinies</h2>
+    <div class="presets" id="presets"></div>
+  </div>
+
+  <div class="card">
+    <h2>Réglages manuels</h2>
+    <div class="row">
+      <label class="cap" for="pitch">Hauteur</label>
+      <input type="range" id="pitch" min="-12" max="12" step="1" value="0">
+      <span class="val" id="pitchVal">normale</span>
+    </div>
+    <div class="row">
+      <label class="cap">Texture</label>
+      <div class="chips" id="textures"></div>
+    </div>
+    <div class="row">
+      <label class="cap">Ambiance</label>
+      <div class="chips">
+        <button class="chip" type="button" data-amb="echo">Écho</button>
+        <button class="chip" type="button" data-amb="reverb">Caverne</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="toggle">
+      <div class="lab"><b>Je m'entends</b><small>Entends ta voix transformée en direct (casque conseillé).</small></div>
+      <label class="sw"><input type="checkbox" id="monitor"><span></span></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Enregistrer un extrait</h2>
+    <div class="rec-row">
+      <button class="btn rec" id="recBtn" type="button" disabled>● Enregistrer</button>
+      <span class="val" id="recTime" style="min-width:auto"></span>
+    </div>
+    <audio id="player" controls hidden></audio>
+    <a class="dl" id="dl" hidden download="ma-voix.webm">⬇️ Télécharger l'extrait</a>
+  </div>
+
+  <details>
+    <summary>🎮 L'utiliser dans Discord, les jeux, les appels</summary>
+    <ol>
+      <li>Cette page transforme ta voix et te la fait entendre. Pour que <b>tes amis</b> l'entendent dans Discord, il faut envoyer le son vers un « micro virtuel ».</li>
+      <li>Installe le logiciel gratuit <b>VB-CABLE</b> (cherche « VB-CABLE Virtual Audio Device »). Il crée une entrée/sortie audio virtuelle sur Windows.</li>
+      <li>Dans <b>Windows → Son</b>, règle la sortie de ce navigateur (ou « Je m'entends ») sur <b>CABLE Input</b>.</li>
+      <li>Dans <b>Discord → Paramètres → Voix</b>, choisis le micro <b>CABLE Output</b>.</li>
+      <li>Tes amis entendent alors ta voix transformée. Garde un casque pour éviter l'écho.</li>
+    </ol>
+    <p style="color:var(--muted);font-size:.85rem">Sans VB-CABLE, le changeur marche quand même : tu t'entends et tu peux enregistrer des extraits.</p>
+  </details>
+
+  <footer>Tout se passe sur ton ordinateur. Rien n'est envoyé sur Internet, rien n'est enregistré à ton insu.</footer>
+</div>
+
+<script>
+// ---- Moteur de hauteur (identique au fichier testé) ----
+function makePitchShifter(sampleRate, winLen) {
+  winLen = winLen || 2048;
+  const bufLen = winLen * 2;
+  const buf = new Float32Array(bufLen);
+  let writePos = 0, phase = 0;
+  function readInterp(delay) {
+    let rp = writePos - 1 - delay;
+    while (rp < 0) rp += bufLen;
+    while (rp >= bufLen) rp -= bufLen;
+    const i0 = Math.floor(rp), frac = rp - i0, i1 = (i0 + 1) % bufLen;
+    return buf[i0] * (1 - frac) + buf[i1] * frac;
+  }
+  return function (input, output, ratio) {
+    const n = input.length;
+    if (Math.abs(ratio - 1) < 0.001) {
+      for (let i = 0; i < n; i++) { buf[writePos] = input[i]; output[i] = input[i]; writePos = (writePos + 1) % bufLen; }
+      return;
+    }
+    const phaseInc = (1 - ratio) / winLen;
+    for (let i = 0; i < n; i++) {
+      buf[writePos] = input[i];
+      let p1 = phase, p2 = phase + 0.5; if (p2 >= 1) p2 -= 1;
+      const s1 = readInterp(p1 * winLen), s2 = readInterp(p2 * winLen);
+      const w1 = 0.5 * (1 - Math.cos(2 * Math.PI * p1)), w2 = 0.5 * (1 - Math.cos(2 * Math.PI * p2));
+      output[i] = s1 * w1 + s2 * w2;
+      phase += phaseInc; if (phase >= 1) phase -= 1; else if (phase < 0) phase += 1;
+      writePos = (writePos + 1) % bufLen;
+    }
+  };
+}
+
+// ---- État ----
+const state = { pitch: 0, texture: 'none', echo: false, reverb: false, monitor: false, running: false };
+const TEXTURES = [
+  { id: 'none', nm: 'Aucune' },
+  { id: 'robot', nm: 'Robot' },
+  { id: 'phone', nm: 'Téléphone' },
+  { id: 'metal', nm: 'Métal' },
+];
+const PRESETS = [
+  { id: 'normal', emo: '🙂', nm: 'Normale', pitch: 0, texture: 'none', echo: false, reverb: false },
+  { id: 'grave',  emo: '😈', nm: 'Grave',   pitch: -6, texture: 'none', echo: false, reverb: false },
+  { id: 'monstre',emo: '👹', nm: 'Monstre', pitch: -11, texture: 'metal', echo: false, reverb: true },
+  { id: 'aigue',  emo: '🐿️', nm: 'Aigüe',   pitch: 7, texture: 'none', echo: false, reverb: false },
+  { id: 'bebe',   emo: '🍼', nm: 'Bébé',    pitch: 11, texture: 'none', echo: false, reverb: false },
+  { id: 'robot',  emo: '🤖', nm: 'Robot',   pitch: 0, texture: 'robot', echo: false, reverb: false },
+  { id: 'tel',    emo: '☎️', nm: 'Téléphone', pitch: 0, texture: 'phone', echo: false, reverb: false },
+  { id: 'alien',  emo: '👽', nm: 'Alien',   pitch: 4, texture: 'metal', echo: false, reverb: true },
+  { id: 'caverne',emo: '🕳️', nm: 'Caverne', pitch: -2, texture: 'none', echo: true, reverb: true },
+];
+
+// ---- Audio ----
+let ctx, srcNode, analyser, pitchNode, master, recDest, mediaStream;
+let effectNodes = [];
+const ratioFromPitch = st => Math.pow(2, st / 12);
+
+function buildGraph() {
+  // Détruit les effets intermédiaires et reconstruit pitchNode -> ... -> master.
+  try { pitchNode.disconnect(); } catch (e) {}
+  effectNodes.forEach(n => { try { n.disconnect(); } catch (e) {} try { n.stop && n.stop(); } catch (e) {} });
+  effectNodes = [];
+  let cur = pitchNode;
+
+  // Texture
+  if (state.texture === 'robot' || state.texture === 'metal') {
+    const freq = state.texture === 'robot' ? 62 : 280;
+    const ring = ctx.createGain(); ring.gain.value = 0;
+    const osc = ctx.createOscillator(); osc.type = 'square'; osc.frequency.value = freq;
+    osc.connect(ring.gain); osc.start();
+    cur.connect(ring); cur = ring; effectNodes.push(ring, osc);
+  } else if (state.texture === 'phone') {
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 500;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2800;
+    const g = ctx.createGain(); g.gain.value = 1.4;
+    cur.connect(hp); hp.connect(lp); lp.connect(g); cur = g; effectNodes.push(hp, lp, g);
+  }
+
+  // Ambiance (sends parallèles) : voix sèche toujours présente.
+  const dry = ctx.createGain(); dry.gain.value = 1;
+  cur.connect(dry); dry.connect(master); effectNodes.push(dry);
+
+  if (state.echo) {
+    const d = ctx.createDelay(1.0); d.delayTime.value = 0.26;
+    const fb = ctx.createGain(); fb.gain.value = 0.38;
+    const wet = ctx.createGain(); wet.gain.value = 0.7;
+    cur.connect(d); d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(master);
+    effectNodes.push(d, fb, wet);
+  }
+  if (state.reverb) {
+    const conv = ctx.createConvolver(); conv.buffer = makeImpulse(2.2, 2.5);
+    const wet = ctx.createGain(); wet.gain.value = 0.9;
+    cur.connect(conv); conv.connect(wet); wet.connect(master);
+    effectNodes.push(conv, wet);
+  }
+}
+
+function makeImpulse(seconds, decay) {
+  const len = Math.floor(ctx.sampleRate * seconds);
+  const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+  }
+  return buf;
+}
+
+async function start() {
+  mediaStream = await navigator.mediaDevices.getUserMedia({
+    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 }
+  });
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx.state === 'suspended') await ctx.resume();
+  srcNode = ctx.createMediaStreamSource(mediaStream);
+  analyser = ctx.createAnalyser(); analyser.fftSize = 512;
+  srcNode.connect(analyser);
+
+  const shift = makePitchShifter(ctx.sampleRate);
+  pitchNode = ctx.createScriptProcessor(2048, 1, 1);
+  pitchNode.onaudioprocess = e => {
+    shift(e.inputBuffer.getChannelData(0), e.outputBuffer.getChannelData(0), ratioFromPitch(state.pitch));
+  };
+  srcNode.connect(pitchNode);
+
+  master = ctx.createGain(); master.gain.value = 1;
+  recDest = ctx.createMediaStreamDestination();
+  master.connect(recDest); // toujours relié pour l'enregistrement
+  applyMonitor();
+  buildGraph();
+  state.running = true;
+  recBtn.disabled = false;
+  drawMeter();
+}
+
+function applyMonitor() {
+  try { master.disconnect(ctx.destination); } catch (e) {}
+  if (state.monitor) master.connect(ctx.destination);
+}
+
+function stop() {
+  state.running = false;
+  recBtn.disabled = true;
+  if (recorder && recorder.state !== 'inactive') stopRec();
+  try { pitchNode.onaudioprocess = null; } catch (e) {}
+  if (mediaStream) mediaStream.getTracks().forEach(t => t.stop());
+  if (ctx) ctx.close();
+  ctx = null;
+  meterEl.style.width = '0%';
+}
+
+// ---- Vumètre ----
+const meterEl = document.getElementById('meter');
+function drawMeter() {
+  if (!state.running || !analyser) return;
+  const buf = new Uint8Array(analyser.fftSize);
+  analyser.getByteTimeDomainData(buf);
+  let peak = 0;
+  for (let i = 0; i < buf.length; i++) { const v = Math.abs(buf[i] - 128) / 128; if (v > peak) peak = v; }
+  meterEl.style.width = Math.min(100, peak * 140) + '%';
+  requestAnimationFrame(drawMeter);
+}
+
+// ---- Enregistrement ----
+let recorder, recChunks = [], recTimer, recStart;
+function startRec() {
+  recChunks = [];
+  recorder = new MediaRecorder(recDest.stream);
+  recorder.ondataavailable = e => { if (e.data.size) recChunks.push(e.data); };
+  recorder.onstop = () => {
+    const blob = new Blob(recChunks, { type: recorder.mimeType || 'audio/webm' });
+    const url = URL.createObjectURL(blob);
+    player.src = url; player.hidden = false;
+    dl.href = url; dl.hidden = false;
+  };
+  recorder.start();
+  recStart = Date.now();
+  recBtn.textContent = '■ Arrêter';
+  recBtn.classList.remove('rec');
+  recTimer = setInterval(() => { recTime.textContent = ((Date.now() - recStart) / 1000).toFixed(1) + ' s'; }, 100);
+}
+function stopRec() {
+  clearInterval(recTimer);
+  if (recorder && recorder.state !== 'inactive') recorder.stop();
+  recBtn.textContent = '● Enregistrer';
+  recBtn.classList.add('rec');
+}
+
+// ---- Interface ----
+const presetsEl = document.getElementById('presets');
+const texturesEl = document.getElementById('textures');
+const pitchEl = document.getElementById('pitch');
+const pitchVal = document.getElementById('pitchVal');
+const micBtn = document.getElementById('mic');
+const statusEl = document.getElementById('status');
+const monitorEl = document.getElementById('monitor');
+const recBtn = document.getElementById('recBtn');
+const recTime = document.getElementById('recTime');
+const player = document.getElementById('player');
+const dl = document.getElementById('dl');
+
+PRESETS.forEach(p => {
+  const b = document.createElement('button');
+  b.className = 'preset'; b.type = 'button'; b.dataset.id = p.id;
+  b.innerHTML = `<span class="emo">${p.emo}</span><span class="nm">${p.nm}</span>`;
+  b.addEventListener('click', () => applyPreset(p));
+  presetsEl.appendChild(b);
+});
+TEXTURES.forEach(t => {
+  const b = document.createElement('button');
+  b.className = 'chip'; b.type = 'button'; b.dataset.tex = t.id; b.textContent = t.nm;
+  b.addEventListener('click', () => { state.texture = t.id; syncUI(); if (state.running) buildGraph(); });
+  texturesEl.appendChild(b);
+});
+
+function pitchLabel(st) {
+  if (st === 0) return 'normale';
+  return (st > 0 ? '+' : '') + st + ' demi-ton' + (Math.abs(st) > 1 ? 's' : '');
+}
+function applyPreset(p) {
+  Object.assign(state, { pitch: p.pitch, texture: p.texture, echo: p.echo, reverb: p.reverb });
+  syncUI();
+  if (state.running) buildGraph();
+}
+function syncUI() {
+  pitchEl.value = state.pitch;
+  pitchVal.textContent = pitchLabel(state.pitch);
+  texturesEl.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.tex === state.texture));
+  document.querySelectorAll('[data-amb]').forEach(c => c.classList.toggle('on', state[c.dataset.amb]));
+  presetsEl.querySelectorAll('.preset').forEach(b => {
+    const p = PRESETS.find(x => x.id === b.dataset.id);
+    const match = p.pitch === state.pitch && p.texture === state.texture && p.echo === state.echo && p.reverb === state.reverb;
+    b.classList.toggle('sel', match);
+  });
+}
+
+pitchEl.addEventListener('input', () => { state.pitch = +pitchEl.value; pitchVal.textContent = pitchLabel(state.pitch); syncUI(); });
+document.querySelectorAll('[data-amb]').forEach(c => c.addEventListener('click', () => {
+  state[c.dataset.amb] = !state[c.dataset.amb]; syncUI(); if (state.running) buildGraph();
+}));
+monitorEl.addEventListener('change', () => { state.monitor = monitorEl.checked; if (state.running) applyMonitor(); });
+recBtn.addEventListener('click', () => { if (recorder && recorder.state === 'recording') stopRec(); else startRec(); });
+
+micBtn.addEventListener('click', async () => {
+  if (state.running) {
+    stop();
+    micBtn.textContent = '▶ Démarrer le micro'; micBtn.classList.remove('on');
+    statusEl.textContent = 'Micro éteint.'; statusEl.className = 'status';
+    return;
+  }
+  statusEl.textContent = 'Autorise le micro…'; statusEl.className = 'status';
+  try {
+    await start();
+    micBtn.textContent = '⏹ Arrêter'; micBtn.classList.add('on');
+    statusEl.textContent = '● En direct — parle !'; statusEl.className = 'status live';
+  } catch (err) {
+    statusEl.className = 'status err';
+    statusEl.textContent = err && err.name === 'NotAllowedError'
+      ? "Micro refusé. Autorise-le dans ton navigateur et réessaie."
+      : "Micro introuvable. Branche un micro ou un casque, puis réessaie.";
+  }
+});
+
+syncUI();
+</script>
+</body>
+</html>

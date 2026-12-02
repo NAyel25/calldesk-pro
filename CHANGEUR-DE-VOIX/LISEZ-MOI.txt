@@ -1,0 +1,14 @@
+CHANGEUR DE VOIX
+================
+
+1. Double-clique sur "Changeur-de-Voix.html" : il s'ouvre dans ton navigateur
+   (Chrome ou Edge conseillé). Mets un casque.
+2. Clique sur "Démarrer le micro" et autorise le micro.
+3. Choisis une voix (Grave, Robot, Alien...) ou règle la hauteur à la main.
+4. Active "Je m'entends" pour t'entendre en direct (CASQUE obligatoire, sinon ça siffle).
+5. Tu peux enregistrer un extrait et le télécharger.
+
+Pour l'utiliser DANS Discord ou un jeu : installe le logiciel gratuit VB-CABLE,
+puis suis les 5 étapes dans la page (section "L'utiliser dans Discord").
+
+Tout se passe sur ton ordinateur. Rien n'est envoyé sur Internet.
