@@ -1,0 +1,8 @@
+INSTALLATION DE CALLDESK PRO
+
+1. Double-cliquez sur ASSEMBLER-ET-INSTALLER.bat
+   (si Windows affiche "Windows a protege votre ordinateur" :
+    Informations complementaires -> Executer quand meme)
+2. L installation demarre : Oui -> Suivant -> J accepte -> Installer -> Fermer.
+
+Les 6 fichiers .bin doivent rester dans le meme dossier que le .bat.

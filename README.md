@@ -1,5 +1,14 @@
 # CALLDESK PRO
 
+## ⬇️ Installer sur Windows
+
+1. Cliquez sur le bouton vert **Code** (en haut de cette page) → **Download ZIP**.
+2. Ouvrez le ZIP téléchargé → **Extraire tout**.
+3. Ouvrez le dossier **INSTALLATEUR-WINDOWS** et double-cliquez sur **ASSEMBLER-ET-INSTALLER.bat**.
+4. Si Windows affiche « Windows a protégé votre ordinateur » : **Informations complémentaires → Exécuter quand même**.
+5. Suivez l’assistant : Oui → Suivant → J’accepte → Installer → Fermer.
+
+
 Téléphone logiciel (softphone) SIP professionnel pour **Windows 10 / 11** : appels réels vers les
 fixes et mobiles via votre opérateur VoIP, appels entrants avec présentation du numéro, contacts,
 historique et tableau de bord, dans une interface sombre premium.
