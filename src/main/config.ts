@@ -30,6 +30,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   speakerVolume: 1,
   micVolume: 1,
   ringVolume: 0.8,
+  ringtone: 'trille',
+  customRingtoneName: '',
   echoCancellation: true,
   noiseSuppression: true,
   autoGainControl: true,
@@ -94,6 +96,8 @@ export function sanitizeAccount(input: Partial<AccountConfig>): AccountConfig {
   return a;
 }
 
+export const RINGTONE_IDS = ['trille', 'classique', 'carillon', 'marimba', 'douce', 'numerique', 'pulsation', 'custom'];
+
 export function sanitizeSettings(cur: AppSettings, patch: Partial<AppSettings>): AppSettings {
   const out = { ...cur };
   const clamp = (v: unknown, min: number, max: number, def: number) => {
@@ -107,6 +111,10 @@ export function sanitizeSettings(cur: AppSettings, patch: Partial<AppSettings>):
   if (patch.ringVolume !== undefined) out.ringVolume = clamp(patch.ringVolume, 0, 1, 0.8);
   for (const k of ['echoCancellation', 'noiseSuppression', 'autoGainControl', 'notifications', 'minimizeToTray', 'launchAtStartup', 'sipDebug'] as const) {
     if (typeof patch[k] === 'boolean') out[k] = patch[k]!;
+  }
+  if (typeof patch.ringtone === 'string' && RINGTONE_IDS.includes(patch.ringtone)) {
+    // « custom » n'est accepté que si un fichier a été importé.
+    if (patch.ringtone !== 'custom' || out.customRingtoneName) out.ringtone = patch.ringtone;
   }
   if (patch.historyRetentionDays !== undefined) out.historyRetentionDays = Math.round(clamp(patch.historyRetentionDays, 0, 3650, 0));
   return out;

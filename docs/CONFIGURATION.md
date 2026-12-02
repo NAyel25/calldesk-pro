@@ -58,6 +58,10 @@ renvoyé à l’interface.
 - choisissez le **micro**, la **sortie d’écoute** (casque) et la **sortie de sonnerie** (par ex. les
   haut-parleurs du PC pour entendre sonner sans casque) ;
 - **Tester** le micro (jauge) et **Jouer un son** sur chaque sortie ;
+- choisissez la **sonnerie** parmi les sonneries intégrées (Trille, Téléphone classique, Carillon,
+  Marimba, Douce, Numérique, Pulsation) ou **Importer un fichier** pour utiliser votre propre son
+  (MP3, WAV, OGG, M4A, AAC, FLAC ; 15 Mo max, joué en boucle). Le fichier est copié dans
+  `%APPDATA%\CALLDESK PRO` : vous pouvez supprimer l’original. **Écouter** pour l’essayer ;
 - réglez les volumes ; gardez **Annulation d’écho**, **Réduction du bruit** et **Gain automatique**
   activés (un **casque** reste la meilleure garantie contre l’écho) ;
 - en appel : **Muet**, **Attente**, **Clavier** (touches DTMF pour les serveurs vocaux) et volume.

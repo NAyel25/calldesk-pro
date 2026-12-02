@@ -14,6 +14,8 @@ const api: CalldeskApi = {
   getSettings: () => ipcRenderer.invoke('settings:get'),
   saveSettings: (s) => ipcRenderer.invoke('settings:save', s),
   getSecurityInfo: () => ipcRenderer.invoke('security:info'),
+  chooseCustomRingtone: () => ipcRenderer.invoke('ringtone:choose'),
+  getCustomRingtone: () => ipcRenderer.invoke('ringtone:data'),
 
   dial: (n) => ipcRenderer.invoke('call:dial', n),
   answer: (id) => ipcRenderer.invoke('call:answer', id),

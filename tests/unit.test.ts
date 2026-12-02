@@ -113,3 +113,19 @@ describe('numéros', () => {
 it('masque les secrets dans les journaux', () => {
   expect(maskSecrets('Authorization: Digest response="abc", cnonce="def"')).not.toMatch(/abc|def/);
 });
+
+describe('sonneries', () => {
+  it('valide le choix de sonnerie', async () => {
+    const { DEFAULT_SETTINGS, sanitizeSettings, RINGTONE_IDS } = await import('../src/main/config');
+    const { RINGTONES } = await import('../src/renderer/audio/ringtones');
+    // Chaque sonnerie intégrée est acceptée par le processus principal, et inversement.
+    expect(RINGTONES.map((r) => r.id).concat('custom').sort()).toEqual([...RINGTONE_IDS].sort());
+    expect(sanitizeSettings(DEFAULT_SETTINGS, { ringtone: 'carillon' }).ringtone).toBe('carillon');
+    expect(sanitizeSettings(DEFAULT_SETTINGS, { ringtone: '../../etc' }).ringtone).toBe('trille');
+    // « custom » refusé tant qu'aucun fichier n'a été importé.
+    expect(sanitizeSettings(DEFAULT_SETTINGS, { ringtone: 'custom' }).ringtone).toBe('trille');
+    expect(sanitizeSettings({ ...DEFAULT_SETTINGS, customRingtoneName: 'a.mp3' }, { ringtone: 'custom' }).ringtone).toBe('custom');
+    // Le nom du fichier ne peut pas être modifié depuis l'interface.
+    expect(sanitizeSettings(DEFAULT_SETTINGS, { customRingtoneName: 'x' } as never).customRingtoneName).toBe('');
+  });
+});

@@ -127,6 +127,10 @@ export interface AppSettings {
   speakerVolume: number; // 0..1.5
   micVolume: number; // 0..1.5
   ringVolume: number; // 0..1
+  /** Sonnerie : identifiant d'une sonnerie intégrée, ou 'custom' (fichier importé). */
+  ringtone: string;
+  /** Nom du fichier de sonnerie importé ('' si aucun). */
+  customRingtoneName: string;
   echoCancellation: boolean;
   noiseSuppression: boolean;
   autoGainControl: boolean;
@@ -168,6 +172,9 @@ export interface CalldeskApi {
   getSettings(): Promise<AppSettings>;
   saveSettings(s: Partial<AppSettings>): Promise<AppSettings>;
   getSecurityInfo(): Promise<SecurityInfo>;
+  /** Ouvre un sélecteur de fichier audio et l'utilise comme sonnerie. */
+  chooseCustomRingtone(): Promise<{ ok: boolean; error?: string; settings?: AppSettings }>;
+  getCustomRingtone(): Promise<Uint8Array | null>;
 
   dial(number: string): Promise<{ ok: boolean; error?: string; callId?: string }>;
   answer(callId: string): Promise<void>;

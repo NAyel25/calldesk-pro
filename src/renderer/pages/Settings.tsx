@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bell, FileText, FlaskConical, Headphones, Info, Lock, Mic, PhoneIncoming, ShieldCheck, Volume2 } from 'lucide-react';
+import { Bell, FileText, FlaskConical, Headphones, Info, Lock, Mic, PhoneIncoming, ShieldCheck, Upload, Volume2 } from 'lucide-react';
 import type { AppSettings, SecurityInfo } from '../../shared/types';
 import { api, useStore } from '../lib/store';
 import { MicMeter } from '../audio/AudioEngine';
+import { CUSTOM_RINGTONE, RINGTONES } from '../audio/ringtones';
 import { Confirm, Seg, Switch, useRaf } from '../components/ui';
 
 export function Settings() {
@@ -63,6 +64,18 @@ export function Settings() {
   const restartMeter = async (patch: Partial<AppSettings>) => {
     await updateSettings(patch);
     if (testing) await meter.current.start({ ...s, ...patch });
+  };
+
+  const chooseRingtone = async () => {
+    const r = await api().chooseCustomRingtone();
+    if (!r.ok) {
+      if (r.error) toast(r.error, 'error');
+      return;
+    }
+    audio?.resetCustomRingtone();
+    await updateSettings({ ringtone: CUSTOM_RINGTONE });
+    toast('Sonnerie personnelle enregistrée', 'success');
+    audio?.previewRingtone();
   };
 
   const deviceSelect = (kind: 'input' | 'output', value: string, onChange: (v: string) => void) => {
@@ -224,11 +237,40 @@ export function Settings() {
           </div>
           <div className="setting">
             <div className="txt">
-              <b>Tester la sonnerie</b>
+              <b>Sonnerie</b>
+              <span>{s.ringtone === CUSTOM_RINGTONE ? `Fichier : ${s.customRingtoneName}` : 'Sonnerie des appels entrants.'}</span>
             </div>
-            <button className="btn sm" onClick={() => audio?.testSpeaker(s.ringDeviceId, true)}>
-              <Bell /> Jouer
-            </button>
+            <select
+              className="input"
+              style={{ flex: '0 1 280px', minWidth: 0 }}
+              value={s.ringtone}
+              aria-label="Sonnerie"
+              onChange={async (e) => {
+                await updateSettings({ ringtone: e.target.value });
+                audio?.previewRingtone();
+              }}
+            >
+              {RINGTONES.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.label}
+                </option>
+              ))}
+              {s.customRingtoneName && <option value={CUSTOM_RINGTONE}>Mon fichier — {s.customRingtoneName}</option>}
+            </select>
+          </div>
+          <div className="setting">
+            <div className="txt">
+              <b>Sonnerie personnelle</b>
+              <span>MP3, WAV, OGG, M4A… (15 Mo max).</span>
+            </div>
+            <div className="row" style={{ gap: 8 }}>
+              <button className="btn sm" onClick={chooseRingtone}>
+                <Upload /> Importer un fichier
+              </button>
+              <button className="btn sm" onClick={() => audio?.previewRingtone()}>
+                <Bell /> Écouter
+              </button>
+            </div>
           </div>
         </div>
       </div>

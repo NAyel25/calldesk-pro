@@ -23,7 +23,7 @@ historique et tableau de bord, dans une interface sombre premium.
 |---|---|
 | Appels sortants fixes / mobiles | SIP INVITE + authentification Digest (MD5, SHA-256), format national / +33 / 0033 |
 | Appels entrants | Présentation du numéro (From / P-Asserted-Identity), nom du contact, numéro masqué |
-| Audio | Micro et haut-parleurs Windows choisis séparément, sortie de sonnerie dédiée, G.711 A-law/µ-law, tampon de gigue |
+| Audio | Micro et haut-parleurs Windows choisis séparément, sortie de sonnerie dédiée, 7 sonneries au choix ou votre propre fichier audio, G.711 A-law/µ-law, tampon de gigue |
 | Clavier | Composition (écran ou clavier PC), DTMF en appel (RFC 4733, repli SIP INFO) |
 | Contrôles | Accepter, refuser, raccrocher, muet, mise en attente (re-INVITE), double appel, volume |
 | Historique | Entrants / sortants / manqués, durée, motif d’échec, recherche, rappel, ajout aux contacts |

@@ -238,6 +238,40 @@ function registerIpc(): void {
   handle('account:status', () => phone.status);
 
   handle('settings:get', () => config.settings);
+
+  // Sonnerie personnelle : le fichier choisi est copié dans le dossier de l'application
+  // (il reste disponible même si l'original est déplacé ou supprimé).
+  const RINGTONE_EXT = ['mp3', 'wav', 'ogg', 'm4a', 'aac', 'flac', 'webm'];
+  const customRingtoneFile = () => {
+    const dir = app.getPath('userData');
+    const f = fs.readdirSync(dir).find((n) => /^sonnerie-perso\.[a-z0-9]+$/.test(n));
+    return f ? path.join(dir, f) : null;
+  };
+  handle('ringtone:choose', async () => {
+    const r = await dialog.showOpenDialog(win!, {
+      title: 'Choisir un fichier de sonnerie',
+      filters: [{ name: 'Fichiers audio', extensions: RINGTONE_EXT }],
+      properties: ['openFile'],
+    });
+    if (r.canceled || !r.filePaths[0]) return { ok: false };
+    const src = r.filePaths[0];
+    const ext = path.extname(src).slice(1).toLowerCase();
+    if (!RINGTONE_EXT.includes(ext)) return { ok: false, error: 'Format non pris en charge (MP3, WAV, OGG, M4A, AAC, FLAC).' };
+    const size = fs.statSync(src).size;
+    if (size > 15 * 1024 * 1024) return { ok: false, error: 'Fichier trop volumineux (15 Mo maximum).' };
+    if (size === 0) return { ok: false, error: 'Fichier vide.' };
+    const old = customRingtoneFile();
+    if (old) fs.rmSync(old, { force: true });
+    fs.copyFileSync(src, path.join(app.getPath('userData'), `sonnerie-perso.${ext}`));
+    config.settings = sanitizeSettings({ ...config.settings, customRingtoneName: path.basename(src).slice(0, 120) }, { ringtone: 'custom' });
+    config.save();
+    logger.info(`Sonnerie personnelle importée (${Math.round(size / 1024)} Ko)`);
+    return { ok: true, settings: config.settings };
+  });
+  handle('ringtone:data', () => {
+    const f = customRingtoneFile();
+    return f ? new Uint8Array(fs.readFileSync(f)) : null;
+  });
   handle('settings:save', async (patch: Partial<AppSettings>) => {
     const prevMode = config.settings.mode;
     config.settings = sanitizeSettings(config.settings, patch);

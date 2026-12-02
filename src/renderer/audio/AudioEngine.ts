@@ -1,6 +1,7 @@
 // Moteur audio de l'interface : micro -> réseau, réseau -> haut-parleurs, sonneries et tonalités.
 // Le traitement réseau (RTP/G.711) est fait dans le processus principal ; ici on gère les périphériques Windows.
 import type { AppSettings, MediaCommand } from '../../shared/types';
+import { builtinRingtone, CUSTOM_RINGTONE } from './ringtones';
 
 type SinkCtx = AudioContext & { setSinkId?: (id: string | { type: 'none' }) => Promise<void> };
 
@@ -243,8 +244,65 @@ export class AudioEngine {
     this.beep(ctx, f, ctx.currentTime + 0.005, 0.11, 0.08 * this.settings.speakerVolume);
   }
 
+  /** Fichier de sonnerie personnel décodé (mis en cache tant que le nom ne change pas). */
+  private customCache: { name: string; buffer: AudioBuffer } | null = null;
+  private previewCtx: SinkCtx | null = null;
+
+  private async loadCustom(ctx: AudioContext): Promise<AudioBuffer | null> {
+    const name = this.settings.customRingtoneName;
+    if (!name) return null;
+    if (this.customCache?.name === name) return this.customCache.buffer;
+    try {
+      const data = await window.calldesk.getCustomRingtone();
+      if (!data || !data.byteLength) return null;
+      const copy = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer;
+      const buffer = await ctx.decodeAudioData(copy);
+      this.customCache = { name, buffer };
+      return buffer;
+    } catch (e) {
+      console.warn('Sonnerie personnelle illisible, sonnerie par défaut utilisée', e);
+      return null;
+    }
+  }
+
+  /**
+   * Joue la sonnerie configurée sur `ctx`. Retourne une fonction d'arrêt.
+   * `once` : un seul cycle (pré-écoute) ; sinon répétition jusqu'à l'arrêt.
+   */
+  private async playRingtone(ctx: AudioContext, once: boolean): Promise<() => void> {
+    const vol = this.settings.ringVolume;
+    if (this.settings.ringtone === CUSTOM_RINGTONE) {
+      const buffer = await this.loadCustom(ctx);
+      if (buffer) {
+        const g = new GainNode(ctx, { gain: 0.9 * vol });
+        g.connect(ctx.destination);
+        const src = new AudioBufferSourceNode(ctx, { buffer, loop: !once });
+        src.connect(g);
+        src.start(ctx.currentTime + 0.05);
+        if (once) src.stop(ctx.currentTime + 0.05 + Math.min(buffer.duration, 6));
+        return () => {
+          try {
+            src.stop();
+          } catch {
+            /* déjà arrêtée */
+          }
+        };
+      }
+    }
+    const rt = builtinRingtone(this.settings.ringtone);
+    const v = 0.22 * vol;
+    rt.play(ctx, ctx.currentTime + 0.05, v);
+    if (once) return () => undefined;
+    const timer = window.setInterval(() => rt.play(ctx, ctx.currentTime + 0.05, 0.22 * this.settings.ringVolume), rt.period);
+    return () => window.clearInterval(timer);
+  }
+
+  private stopRing: (() => void) | null = null;
+
   /** Sonnerie d'appel entrant, jouée sur le périphérique de sonnerie choisi. */
   private async setRingtone(on: boolean): Promise<void> {
+    this.stopRing?.();
+    this.stopRing = null;
     if (this.ringTimer) {
       window.clearInterval(this.ringTimer);
       this.ringTimer = null;
@@ -254,29 +312,44 @@ export class AudioEngine {
       this.ringCtx = null;
       return;
     }
+    this.stopPreview();
     const ctx = new AudioContext() as SinkCtx;
     this.ringCtx = ctx;
     await applySink(ctx, this.settings.ringDeviceId);
-    const ring = () => {
-      if (this.ringCtx !== ctx) return;
-      const t = ctx.currentTime + 0.05;
-      const v = 0.22 * this.settings.ringVolume;
-      // Motif « trille » élégant : deux salves de notes alternées.
-      for (let burst = 0; burst < 2; burst++) {
-        for (let i = 0; i < 8; i++) {
-          this.beep(ctx, [i % 2 ? 1046.5 : 784], t + burst * 0.7 + i * 0.06, 0.055, v);
-        }
-      }
-    };
-    ring();
-    this.ringTimer = window.setInterval(ring, 3000);
+    const stop = await this.playRingtone(ctx, false);
+    if (this.ringCtx !== ctx) stop();
+    else this.stopRing = stop;
+  }
+
+  private stopPreview(): void {
+    this.previewCtx?.close().catch(() => undefined);
+    this.previewCtx = null;
+  }
+
+  /** Pré-écoute de la sonnerie choisie (page Paramètres). */
+  async previewRingtone(): Promise<void> {
+    this.stopPreview();
+    const ctx = new AudioContext() as SinkCtx;
+    this.previewCtx = ctx;
+    await applySink(ctx, this.settings.ringDeviceId);
+    await this.playRingtone(ctx, true);
+    const custom = this.settings.ringtone === CUSTOM_RINGTONE ? this.customCache?.buffer.duration ?? 0 : 0;
+    const ms = custom ? Math.min(custom, 6) * 1000 + 300 : builtinRingtone(this.settings.ringtone).period;
+    setTimeout(() => {
+      if (this.previewCtx === ctx) this.stopPreview();
+    }, ms);
+  }
+
+  /** Oublie le fichier personnel en cache (après import d'un nouveau fichier). */
+  resetCustomRingtone(): void {
+    this.customCache = null;
   }
 
   /** Test du haut-parleur depuis les paramètres. */
-  async testSpeaker(deviceId: string, ring = false): Promise<void> {
+  async testSpeaker(deviceId: string): Promise<void> {
     const ctx = new AudioContext() as SinkCtx;
     await applySink(ctx, deviceId);
-    const v = ring ? 0.22 * this.settings.ringVolume : 0.15 * this.settings.speakerVolume;
+    const v = 0.15 * this.settings.speakerVolume;
     const t = ctx.currentTime + 0.05;
     [523.25, 659.25, 783.99].forEach((f, i) => this.beep(ctx, [f], t + i * 0.22, 0.2, v));
     setTimeout(() => ctx.close(), 1200);
