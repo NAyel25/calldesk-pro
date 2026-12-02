@@ -1,0 +1,18 @@
+NETTOYAGE PC
+============
+
+1. Double-clique sur "Nettoyage-PC.bat".
+2. Si Windows affiche un avertissement bleu "Windows a protege votre ordinateur",
+   clique sur "Informations complementaires" puis "Executer quand meme".
+   (C'est normal : le fichier n'est pas signe. Tu peux ouvrir le .bat avec
+    le Bloc-notes pour verifier qu'il ne fait que du nettoyage.)
+3. Appuie sur une touche quand c'est demande.
+
+Ce qu'il fait (et RIEN d'autre) :
+ - vide les fichiers temporaires (Windows les recree tout seul)
+ - vide le cache DNS
+ - vide le Prefetch
+ - vide la corbeille
+
+Il ne supprime AUCUN de tes fichiers, jeux ou programmes.
+Pour un nettoyage complet : clic droit -> Executer en tant qu'administrateur.
