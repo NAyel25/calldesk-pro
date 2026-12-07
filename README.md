@@ -1,5 +1,12 @@
 # CALLDESK PRO
 
+## 🏠 Seuil — plateforme immobilière (projet séparé)
+
+Application web immobilière complète (Next.js, Supabase, Motion, Leaflet) dans le dossier
+[`SEUIL-IMMOBILIER/`](SEUIL-IMMOBILIER) : installation, lancement et mise en production dans
+[`SEUIL-IMMOBILIER/README.md`](SEUIL-IMMOBILIER/README.md).
+
+
 ## ⬇️ Installer sur Windows
 
 1. Cliquez sur le bouton vert **Code** (en haut de cette page) → **Download ZIP**.
