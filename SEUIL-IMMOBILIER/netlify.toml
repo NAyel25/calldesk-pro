@@ -1,0 +1,8 @@
+# Déploiement sur Netlify (le support Next.js est détecté automatiquement)
+# Dans Netlify : Base directory = SEUIL-IMMOBILIER
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
