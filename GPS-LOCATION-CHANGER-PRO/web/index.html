@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>GPS Location Changer Pro — Console web</title>
+  <meta name="theme-color" content="#0B0F17" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="map" aria-label="Carte interactive"></div>
+
+  <header class="topbar">
+    <form id="search" class="search glass" autocomplete="off">
+      <svg viewBox="0 0 24 24" class="ico"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <input id="q" type="search" placeholder="Ville, adresse ou « 48.8584, 2.2945 »" aria-label="Rechercher" />
+      <span id="spinner" class="spinner" hidden></span>
+    </form>
+    <ul id="results" class="results glass" hidden></ul>
+    <div class="pills">
+      <button class="pill" id="btnFav" type="button">★ Favoris</button>
+      <button class="pill" id="btnImport" type="button">⇪ Importer GPX</button>
+      <button class="pill" id="btnDev" type="button">⚙ Développeur</button>
+      <input id="file" type="file" accept=".gpx,application/gpx+xml,text/xml" hidden />
+    </div>
+  </header>
+
+  <section class="panel glass" id="panel">
+    <div class="row status">
+      <span class="dot" id="dot"></span>
+      <strong id="statusText">Aperçu arrêté</strong>
+      <span class="spacer"></span>
+      <button class="icon-btn" id="btnAddFav" type="button" title="Ajouter aux favoris">☆</button>
+    </div>
+
+    <div class="metrics">
+      <div><label>Latitude</label><output id="mLat">—</output></div>
+      <div><label>Longitude</label><output id="mLon">—</output></div>
+      <div><label>Altitude</label><output id="mAlt">—</output></div>
+      <div><label>Précision</label><output id="mAcc">—</output></div>
+    </div>
+    <div class="progress" id="progressWrap" hidden><div id="progress"></div></div>
+
+    <div id="settings">
+      <div class="segmented" role="tablist">
+        <button type="button" data-mode="point" class="active">📍 Point fixe</button>
+        <button type="button" data-mode="route">〰 Trajet</button>
+      </div>
+      <p class="hint" id="hintPoint">Cliquez sur la carte ou faites glisser le marqueur.</p>
+      <div id="routeBox" hidden>
+        <div class="row">
+          <span id="routeInfo">0 point</span>
+          <span class="spacer"></span>
+          <button type="button" class="link" id="btnUndo">Annuler</button>
+          <button type="button" class="link danger" id="btnClear">Vider</button>
+        </div>
+        <div class="chips" id="speedChips">
+          <button type="button" data-speed="walk">🚶 Marche</button>
+          <button type="button" data-speed="run">🏃 Course</button>
+          <button type="button" data-speed="bike">🚲 Vélo</button>
+          <button type="button" data-speed="car">🚗 Voiture</button>
+        </div>
+        <label class="slider">Vitesse : <b id="speedLabel">5 km/h</b>
+          <input id="speed" type="range" min="1" max="130" value="5" /></label>
+        <label class="toggle"><input id="loop" type="checkbox" /> Boucler le trajet</label>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="btnStart" class="primary">▶ Lancer l'aperçu</button>
+      <button type="button" id="btnExport" class="secondary">⬇ Exporter GPX</button>
+    </div>
+    <p class="fineprint">L'aperçu anime la position sur cette carte. Pour l'appliquer à un téléphone :
+      app Android, ou fichier GPX dans Xcode (iPhone). <a href="#" id="howto">Comment ?</a></p>
+  </section>
+
+  <!-- Favoris -->
+  <dialog id="favDialog" class="sheet">
+    <h2>Favoris</h2>
+    <ul id="favList"></ul>
+    <p class="hint" id="favEmpty">Aucun favori. Utilisez ☆ dans le panneau.</p>
+    <form method="dialog"><button class="secondary">Fermer</button></form>
+  </dialog>
+
+  <!-- Mode développeur -->
+  <dialog id="devDialog" class="sheet">
+    <h2>Mode développeur</h2>
+    <label class="slider">Altitude simulée : <b id="altLabel">35 m</b>
+      <input id="alt" type="range" min="-100" max="5000" value="35" /></label>
+    <label class="slider">Précision annoncée : <b id="accLabel">± 5 m</b>
+      <input id="acc" type="range" min="1" max="100" value="5" /></label>
+    <h3>Émulateur Android (adb)</h3>
+    <pre id="adbCmd" class="code"></pre>
+    <button type="button" class="secondary" id="copyAdb">Copier la commande</button>
+    <h3>Position réelle de ce navigateur</h3>
+    <p class="hint">Sert à vérifier les autorisations et à comparer avec la position simulée.</p>
+    <pre id="realPos" class="code">—</pre>
+    <button type="button" class="secondary" id="readReal">Lire ma position (API Geolocation)</button>
+    <form method="dialog"><button class="secondary">Fermer</button></form>
+  </dialog>
+
+  <!-- Aide -->
+  <dialog id="helpDialog" class="sheet">
+    <h2>Appliquer la position à un appareil</h2>
+    <h3>🤖 Android : position réelle du système</h3>
+    <ol>
+      <li>Installez l'APK <b>GPS Location Changer Pro</b>.</li>
+      <li>Activez les <i>Options pour les développeurs</i> (7 touches sur « Numéro de build »).</li>
+      <li>« Sélectionner une application de position fictive » ▸ GPS Location Changer Pro.</li>
+      <li>Exportez votre trajet en GPX ici, puis ouvrez-le dans l'app (bouton GPX). Ou tracez-le directement dans l'app.</li>
+    </ol>
+    <h3>🍎 iPhone : uniquement depuis Xcode</h3>
+    <p>iOS n'offre <b>aucune API publique</b> permettant à une application de changer la position du système.
+      La seule méthode officielle : un Mac avec Xcode, l'iPhone branché, l'app de test <i>LocationProbe</i> lancée,
+      puis <i>Debug ▸ Simulate Location ▸ Add GPX File…</i> avec le fichier exporté ici.</p>
+    <form method="dialog"><button class="secondary">Compris</button></form>
+  </dialog>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="geo.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
