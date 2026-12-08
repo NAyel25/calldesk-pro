@@ -65,4 +65,4 @@ jobs:
           arch: x86_64
           disable-animations: true
           working-directory: GPS-LOCATION-CHANGER-PRO/android
-          script: ./gradlew :app:connectedDebugAndroidTest --stacktrace
+          script: ./gradlew :app:connectedDebugAndroidTest --stacktrace || (adb logcat -d | grep -i -E 'MockLocation|LocationManagerService|gpschanger|mock_location|TestRunner|AndroidRuntime' | tail -150; exit 1)
