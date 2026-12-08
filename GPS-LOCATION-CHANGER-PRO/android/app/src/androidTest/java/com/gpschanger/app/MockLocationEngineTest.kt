@@ -100,6 +100,8 @@ class MockLocationEngineTest {
             lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0L, 0f, listener, Looper.getMainLooper())
         }
         var loc: Location? = null
+        // Une app au premier plan reçoit les positions sans la limitation « arrière-plan » d'Android.
+        val scenario = ActivityScenario.launch(MainActivity::class.java)
         try {
             for (i in 0 until 20) {
                 e.push(sample, 4f)
@@ -108,6 +110,7 @@ class MockLocationEngineTest {
             }
         } finally {
             lm.removeUpdates(listener)
+            scenario.close()
         }
         assertNotNull("Aucune position GPS reçue (localisation activée : ${lm.isLocationEnabled})", loc)
         loc!!
