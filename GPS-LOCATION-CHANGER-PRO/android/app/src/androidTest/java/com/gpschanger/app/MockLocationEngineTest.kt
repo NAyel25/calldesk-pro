@@ -5,6 +5,7 @@ import android.content.Context
 import android.location.Location
 import android.location.LocationManager
 import android.os.Build
+import android.os.ParcelFileDescriptor
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -39,13 +40,19 @@ class MockLocationEngineTest {
     private val lm = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
     private var engine: MockLocationEngine? = null
 
-    private fun shell(cmd: String) {
-        instrumentation.uiAutomation.executeShellCommand(cmd).close()
-        Thread.sleep(300)
+    /** Exécute une commande shell et attend sa fin (en lisant toute sa sortie). */
+    private fun shell(cmd: String): String {
+        val pfd = instrumentation.uiAutomation.executeShellCommand(cmd)
+        return ParcelFileDescriptor.AutoCloseInputStream(pfd).bufferedReader().use { it.readText() }
     }
 
-    private fun setMockApp(allowed: Boolean) =
+    private fun setMockApp(allowed: Boolean) {
         shell("appops set ${context.packageName} android:mock_location ${if (allowed) "allow" else "deny"}")
+        repeat(20) {
+            if (MockLocationEngine.isMockAppSelected(context) == allowed) return
+            Thread.sleep(150)
+        }
+    }
 
     @After
     fun tearDown() {
@@ -56,7 +63,7 @@ class MockLocationEngineTest {
     @Test
     fun refusedWhenNotSelectedAsMockApp() {
         setMockApp(false)
-        assertFalse(MockLocationEngine.isMockAppSelected(context))
+        assertFalse("appops deny non appliqué", MockLocationEngine.isMockAppSelected(context))
         try {
             MockLocationEngine(context).start()
             fail("SecurityException attendue")
@@ -67,7 +74,7 @@ class MockLocationEngineTest {
     @Test
     fun injectedLocationIsSeenBySystem() {
         setMockApp(true)
-        assertTrue(MockLocationEngine.isMockAppSelected(context))
+        assertTrue("appops allow non appliqué : " + shell("appops get ${context.packageName} android:mock_location"), MockLocationEngine.isMockAppSelected(context))
         val e = MockLocationEngine(context).also { engine = it }
         e.start()
 
@@ -81,7 +88,9 @@ class MockLocationEngineTest {
             seen = lm.getLastKnownLocation(LocationManager.GPS_PROVIDER)
             if (seen != null && kotlin.math.abs(seen!!.latitude - tokyo.latitude) < 1e-6) return@repeat
         }
-        val loc = assertNotNull(seen).let { seen!! }
+        val loc = seen
+        assertNotNull("Aucune position GPS reçue", loc)
+        loc!!
         assertEquals(tokyo.latitude, loc.latitude, 1e-6)
         assertEquals(tokyo.longitude, loc.longitude, 1e-6)
         assertEquals(40.0, loc.altitude, 0.01)
