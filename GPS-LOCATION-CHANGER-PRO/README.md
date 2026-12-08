@@ -107,7 +107,14 @@ Voir [`ios/LISEZ-MOI.md`](ios/LISEZ-MOI.md) (Mac + Xcode requis).
 cd android && ./gradlew :core:test               # 19 tests : géodésie, simulateur, analyse, GPX, favoris
 cd web && node --test tests/*.test.js            # 6 groupes : même logique côté web
 ```
-Ils tournent aussi à chaque modification sur GitHub Actions, qui compile en plus l'APK.
+Sur appareil ou émulateur (`./gradlew :app:connectedDebugAndroidTest`), 3 tests instrumentés vérifient que :
+- l'injection est **refusée** tant que l'app n'est pas l'application de position fictive ;
+- une position injectée (Tokyo, altitude 40 m, ± 4 m) est **reçue telle quelle** par une app qui
+  écoute le GPS, et marquée `isMock = true` ;
+- l'écran principal démarre sans erreur.
+
+Tous ces tests tournent automatiquement sur GitHub Actions (émulateur Android 14) à chaque
+modification, et l'APK est compilé au passage.
 
 ### Recette manuelle Android
 | # | Action | Résultat attendu |
