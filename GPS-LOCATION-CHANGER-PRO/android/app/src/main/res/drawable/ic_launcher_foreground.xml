@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Épingle de localisation -->
+    <path android:fillColor="#7C5CFF"
+        android:pathData="M54,26c-11.05,0 -20,8.95 -20,20c0,15 20,36 20,36s20,-21 20,-36c0,-11.05 -8.95,-20 -20,-20z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M54,46m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0" />
+    <path android:fillColor="#22D3EE"
+        android:pathData="M38,84h32v3h-32z" />
+</vector>
