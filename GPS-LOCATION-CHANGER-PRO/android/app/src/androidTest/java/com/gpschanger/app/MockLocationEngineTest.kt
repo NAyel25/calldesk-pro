@@ -3,7 +3,12 @@ package com.gpschanger.app
 import android.Manifest
 import android.content.Context
 import android.location.Location
+import android.location.LocationListener
 import android.location.LocationManager
+import android.os.Looper
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
+import kotlin.math.abs
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import androidx.lifecycle.Lifecycle
@@ -16,6 +21,7 @@ import com.gpschanger.app.ui.MainActivity
 import com.gpschanger.core.GeoPoint
 import com.gpschanger.core.RouteSimulator
 import org.junit.After
+import org.junit.Before
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -44,6 +50,11 @@ class MockLocationEngineTest {
     private fun shell(cmd: String): String {
         val pfd = instrumentation.uiAutomation.executeShellCommand(cmd)
         return ParcelFileDescriptor.AutoCloseInputStream(pfd).bufferedReader().use { it.readText() }
+    }
+
+    @Before
+    fun enableLocation() {
+        shell("cmd location set-location-enabled true")
     }
 
     private fun setMockApp(allowed: Boolean) {
@@ -80,16 +91,25 @@ class MockLocationEngineTest {
 
         val tokyo = GeoPoint(35.6762, 139.6503, 40.0)
         val sample = RouteSimulator(listOf(tokyo), RouteSimulator.WALK).sampleAt(0.0)
-        var seen: Location? = null
-        repeat(10) {
-            e.push(sample, 4f)
-            Thread.sleep(300)
+
+        // Écoute la position comme le ferait n'importe quelle autre application.
+        val received = LinkedBlockingQueue<Location>()
+        val listener = LocationListener { received.add(it) }
+        instrumentation.runOnMainSync {
             @Suppress("MissingPermission")
-            seen = lm.getLastKnownLocation(LocationManager.GPS_PROVIDER)
-            if (seen != null && kotlin.math.abs(seen!!.latitude - tokyo.latitude) < 1e-6) return@repeat
+            lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0L, 0f, listener, Looper.getMainLooper())
         }
-        val loc = seen
-        assertNotNull("Aucune position GPS reçue", loc)
+        var loc: Location? = null
+        try {
+            for (i in 0 until 20) {
+                e.push(sample, 4f)
+                val l = received.poll(500, TimeUnit.MILLISECONDS)
+                if (l != null && abs(l.latitude - tokyo.latitude) < 1e-6) { loc = l; break }
+            }
+        } finally {
+            lm.removeUpdates(listener)
+        }
+        assertNotNull("Aucune position GPS reçue (localisation activée : ${lm.isLocationEnabled})", loc)
         loc!!
         assertEquals(tokyo.latitude, loc.latitude, 1e-6)
         assertEquals(tokyo.longitude, loc.longitude, 1e-6)

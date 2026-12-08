@@ -8,6 +8,7 @@ import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Build
 import android.os.Looper
+import androidx.core.location.LocationManagerCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.gpschanger.app.data.FavoritesStore
@@ -185,6 +186,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val pts = s.simulatedPoints
         if (s.mode == Mode.ROUTE && pts.size < 2) return "Ajoutez au moins 2 points au trajet (touchez la carte)."
         if (!s.mockAppSelected) return "MOCK_NOT_SELECTED"
+        if (!LocationManagerCompat.isLocationEnabled(lm)) return "La localisation du téléphone est désactivée : activez-la dans les réglages rapides."
         SimulationBus.clearError()
         MockLocationService.start(context, pts, s.speedMps, s.loop, s.accuracy)
         return null
