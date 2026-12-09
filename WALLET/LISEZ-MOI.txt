@@ -1,0 +1,29 @@
+VELA — PORTEFEUILLE NUMÉRIQUE (DÉMONSTRATION)
+=============================================
+
+!! Toutes les données sont FICTIVES. Aucun argent réel, aucun virement réel. !!
+
+OUVRIR LA DÉMO
+1. Double-clique sur "index.html" : il s'ouvre dans ton navigateur
+   (Chrome, Edge, Firefox ou Safari). Rien à installer, pas besoin d'Internet.
+2. Choisis un profil :
+   - Camille Durand (utilisateur) : solde fictif de 12 500,00 €
+   - Alex Martin (administrateur) : accès à la console d'administration
+3. Code PIN de démonstration : 1234
+
+CE QUE TU PEUX FAIRE
+- Tableau de bord : solde, argent reçu / envoyé, dépenses du mois, graphique.
+- Portefeuille : carte virtuelle 3D (bouge la souris dessus, retourne-la,
+  gèle-la, change sa finition), afficher / masquer le solde, plafonds.
+- Transactions : recherche, filtres, export Excel (CSV).
+- Envoyer : choisis un contact, un montant, confirme avec le PIN.
+- Recevoir : QR code, coordonnées fictives, bouton copier,
+  "Simuler un paiement reçu".
+- Profil : informations, paramètres, sécurité, notifications.
+- Administration : utilisateurs, transactions, modification des soldes fictifs.
+
+Les données restent dans ton navigateur. Pour tout remettre à zéro :
+Profil > Paramètres > "Réinitialiser la démo".
+
+Sur téléphone : copie le dossier WALLET sur un hébergement web (ou ouvre-le
+depuis un serveur local) ; l'interface s'adapte automatiquement au mobile.

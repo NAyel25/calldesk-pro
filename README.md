@@ -96,3 +96,10 @@ l’interface, appel réel vers Asterisk — journal : `RTP envoyés 179 (micro 
 - Installateur **non signé** (avertissement SmartScreen) : voir la signature de code dans le guide d’installation.
 - Construit et testé sous Linux (moteur, application empaquetée, installateur) ; à valider sur un poste
   Windows réel avec l’opérateur choisi avant un déploiement à grande échelle.
+
+## 💳 Vela Wallet (démo de portefeuille numérique)
+
+Dossier [`WALLET/`](WALLET) : application de portefeuille numérique (tableau de bord, carte virtuelle 3D,
+transactions, envoi/réception avec QR code, profil, administration). **Données 100 % fictives, aucun argent
+réel.** Ouvrez `WALLET/index.html` dans un navigateur — voir [`WALLET/LISEZ-MOI.txt`](WALLET/LISEZ-MOI.txt)
+et [`WALLET/docs/ARCHITECTURE.md`](WALLET/docs/ARCHITECTURE.md).
