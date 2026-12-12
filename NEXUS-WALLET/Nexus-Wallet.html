@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07070C">
+<title>NEXUS WALLET (démo)</title>
+<meta name="claude:search" content="Prototype interactif d'application mobile de portefeuille crypto, NEXUS WALLET, avec des données de démonstration fictives. On se connecte par un Face ID simulé, on consulte le solde et son graphique, le marché, l'historique, les réseaux et le profil, et on simule envoi, réception, achat et vente. Interface noire avec accents violet et bleu électrique, style application fintech.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07070C;--s1:#0F0F18;--s2:#11111B;--s3:#14141F;--line:#1E1E30;--line2:#26263C;--fg:#F4F4FA;--mut:#9696B0;--mut2:#8A8AA3;--vio:#8B5CF6;--vio2:#C4B5FD;--blue:#2E9BFF;--up:#34D399;--down:#F87171;--warn:#F5C26B;--num:'Space Grotesk',Inter,system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;color:var(--fg);display:flex;justify-content:center;align-items:center;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:#A78BFA}
+#phone{position:relative;width:100%;height:100%;max-width:430px;background:var(--bg);overflow:hidden}
+@media (min-width:600px){#phone{width:390px;height:844px;max-height:calc(100vh - 32px);border-radius:44px;box-shadow:0 0 0 10px #15151F,0 0 0 11px #2A2A3A,0 40px 120px -20px rgba(139,92,246,.35)}}
+.scroll{position:absolute;inset:0 0 calc(84px + env(safe-area-inset-bottom)) 0;overflow-y:auto;padding:calc(18px + env(safe-area-inset-top)) 20px 28px;display:flex;flex-direction:column;gap:20px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.row{display:flex;align-items:center;gap:12px}
+.col{display:flex;flex-direction:column}
+.num{font-family:var(--num)}
+.mut{color:var(--mut)}
+.badge{font:600 10px/1 Inter,sans-serif;letter-spacing:.12em;padding:6px 9px;border-radius:999px;border:1px solid rgba(245,185,66,.45);color:var(--warn);background:rgba(245,185,66,.10);white-space:nowrap}
+h1{margin:0;font:700 28px var(--num)}
+h2{margin:0;font:600 18px var(--num)}
+.h3{margin:8px 0 2px;font-size:12px;font-weight:600;color:var(--mut2);text-transform:uppercase;letter-spacing:.08em}
+.card{background:linear-gradient(180deg,#11111B,#0C0C14);border:1px solid var(--line);border-radius:22px}
+.iconbtn{width:44px;height:44px;border-radius:14px;border:1px solid #22223A;background:#101018;display:flex;align-items:center;justify-content:center;position:relative}
+.coin{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font:700 17px var(--num);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),inset 0 -6px 12px rgba(0,0,0,.18)}
+.chip{flex:none;height:38px;padding:0 15px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid #22223A;background:var(--s2);color:#A8A8C0}
+.chip.on{border-color:var(--vio);background:rgba(139,92,246,.18);color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.grad{background:linear-gradient(90deg,var(--vio),var(--blue));color:#fff;border:0}
+.cta{height:56px;border-radius:18px;font-weight:600;font-size:16px;box-shadow:0 14px 40px -14px rgba(46,155,255,.8);display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;width:100%}
+.press{transition:transform .12s}.press:active{transform:scale(.96)}
+.lrow{width:calc(100% + 16px);margin:0 -8px;padding:10px 8px;border:0;border-radius:14px;background:transparent;text-align:left;display:flex;align-items:center;gap:12px}
+.lrow:hover{background:#12121C}
+.kv{display:flex;justify-content:space-between;gap:12px}
+.kv span:first-child{color:var(--mut2)}
+.panel{padding:12px 14px;border-radius:14px;background:var(--s1);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px;font-size:12px}
+.field{height:52px;border-radius:14px;border:1px solid var(--line2);background:var(--s3);padding:0 14px;font-size:15px;width:100%;outline-color:var(--vio)}
+.field.big{height:56px;font:600 22px var(--num)}
+input::placeholder{color:#6E6E88}
+.sw{width:44px;height:26px;border-radius:13px;position:relative;flex:none;background:#2A2A40;transition:background .25s}
+.sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4);transition:left .25s cubic-bezier(.2,.8,.2,1)}
+.sw.on{background:linear-gradient(90deg,var(--vio),var(--blue))}.sw.on i{left:21px}
+nav{position:absolute;left:0;right:0;bottom:0;height:calc(84px + env(safe-area-inset-bottom));padding:8px 6px calc(22px + env(safe-area-inset-bottom));background:rgba(10,10,16,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid #1E1E2E;display:flex;align-items:flex-start;z-index:3}
+nav button{flex:1;min-height:48px;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:var(--mut2);font-size:11px;font-weight:500}
+nav button.on{color:var(--vio2);font-weight:600}
+.overlay{position:absolute;inset:0;background:rgba(3,3,8,.7);backdrop-filter:blur(4px);z-index:5;animation:fade .25s both}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;background:#0E0E16;border-top:1px solid var(--line2);border-radius:28px 28px 0 0;padding:10px 20px calc(30px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;animation:sheet .38s cubic-bezier(.2,.8,.2,1) both}
+.toast{position:absolute;left:20px;right:20px;bottom:calc(100px + env(safe-area-inset-bottom));padding:14px 16px;border-radius:16px;background:#1A1A2A;border:1px solid #34345A;box-shadow:0 18px 40px -12px rgba(0,0,0,.8);font-size:13px;line-height:1.45;z-index:6;animation:up .3s both}
+.anim>*{animation:up .55s cubic-bezier(.2,.8,.2,1) both}
+.anim>*:nth-child(2){animation-delay:.05s}.anim>*:nth-child(3){animation-delay:.1s}.anim>*:nth-child(4){animation-delay:.15s}.anim>*:nth-child(n+5){animation-delay:.2s}
+.draw{stroke-dasharray:1400;animation:draw 1.2s cubic-bezier(.3,.7,.2,1) both}
+.pop{animation:pop .45s cubic-bezier(.2,.8,.2,1) both}
+.scan{position:absolute;left:16%;right:16%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#2E9BFF,#A78BFA,transparent);box-shadow:0 0 12px #2E9BFF;animation:scan 1.4s ease-in-out infinite}
+.glow{animation:glow 2.6s ease-in-out infinite}
+.donut{animation:spin .9s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 50%}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes draw{from{stroke-dashoffset:1400}to{stroke-dashoffset:0}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes scan{0%,100%{top:14%}50%{top:80%}}
+@keyframes glow{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:.7;transform:scale(1.08)}}
+@keyframes spin{from{transform:rotate(-90deg) scale(.85);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="phone"></div>
+<script>
+/* NEXUS WALLET — prototype de démonstration.
+   Toutes les valeurs, adresses et transactions sont fictives. Rien n'est envoyé nulle part. */
+(function () {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const nf = (n, d = 2) => n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const eur = (n) => nf(n) + ' €';
+  const num = (s) => parseFloat(String(s).replace(/\s/g, '').replace(',', '.')) || 0;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const svg = (d, size = 22, sw = 2, extra = '') => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}><path d="${d}"/></svg>`;
+  const I = {
+    home: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', market: 'M3 3v18h18M7 15l4-4 3 3 6-7',
+    act: 'M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7', wallet: 'M20 7V5.5A1.5 1.5 0 0 0 18.5 4H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6M17 14h.01',
+    user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0', send: 'M7 17 17 7M9 7h8v8', recv: 'M17 7 7 17M15 17H7V9', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14',
+    bell: 'M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0', eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+    search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5', lock: 'M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM8 10V7a4 4 0 0 1 8 0v3',
+    face: 'M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2M9 9v1.5M15 9v1.5M12 9v4.5h-1M9 16c1.6 1.3 4.4 1.3 6 0',
+    check: 'M12 21.5a9.5 9.5 0 1 0 0-19 9.5 9.5 0 0 0 0 19zM7.5 12.2l3 3 6-6.4', shield: 'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6zM9 12l2 2 4-4',
+    clock: 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', key: 'M15 7a4 4 0 1 1-3.9 4.9L4 19v2h3v-2h2v-2h2l1.1-1.1A4 4 0 0 1 15 7zM16 10h.01',
+    device: 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2', euro: 'M14.5 7.5a5 5 0 1 0 0 9M5 10.5h7M5 13.5h7',
+    globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z',
+    chev: 'm9 6 6 6-6 6', arrow: 'M5 12h14M13 6l6 6-6 6', close: 'M6 6l12 12M18 6 6 18'
+  };
+
+  // ---------- Données fictives ----------
+  const TOTAL = 125840.5, BTC = 92400, ETH = 3250, DAY = 2.61;
+  const COINS = [
+    { s: 'BTC', n: 'Bitcoin', p: 92400, c: 2.31, q: 0.7421, d: 4, col: '#F7931A', fg: '#1A0E00', g: '₿', net: 'Bitcoin', cap: 1.83e12, vol: 3.12e10, addr: 'bc1qdemo7nexus0wallet0fictive0x9k2' },
+    { s: 'ETH', n: 'Ethereum', p: 3250, c: 3.87, q: 8.15, d: 4, col: '#627EEA', fg: '#fff', g: 'Ξ', net: 'Ethereum (ERC-20)', cap: 3.91e11, vol: 1.64e10, addr: '0xDEMO0NEXUS0WALLET0FICTIVE00000000000000' },
+    { s: 'SOL', n: 'Solana', p: 185.4, c: 5.62, q: 64.2, d: 2, col: '#9945FF', fg: '#fff', g: '◎', net: 'Solana', cap: 8.8e10, vol: 4.7e9, addr: 'DEMOnexusWALLETfictiveS0LANA000000000000' },
+    { s: 'BNB', n: 'BNB', p: 640, c: 1.12, q: 12.5, d: 3, col: '#F3BA2F', fg: '#1A1300', g: 'B', net: 'BNB Smart Chain (BEP-20)', cap: 9.3e10, vol: 1.9e9, addr: '0xDEMO0NEXUS0WALLET0FICTIVE0BSC000000000' },
+    { s: 'USDT', n: 'Tether USD', p: 0.92, c: 0.01, q: 6420.75, d: 2, col: '#26A17B', fg: '#fff', g: '₮', net: 'Tron (TRC-20)', cap: 1.28e11, vol: 4.85e10, addr: 'TDEMOnexusWALLETfictiveTRON0000000' },
+    { s: 'XRP', n: 'XRP', p: 2.15, c: -1.84, q: 2313.11, d: 2, col: '#E6E8F0', fg: '#0B0B12', g: 'X', net: 'XRP Ledger', cap: 1.23e11, vol: 3.4e9, addr: 'rDEMOnexusWALLETfictiveXRPL000000' }
+  ];
+  const coin = (s) => COINS.find((c) => c.s === s);
+  const NETS = [
+    { id: 'btc', name: 'Bitcoin', std: 'Native SegWit · BTC', col: '#F7931A', fg: '#1A0E00', g: '₿', addr: COINS[0].addr },
+    { id: 'eth', name: 'Ethereum', std: 'ERC-20 · ETH, USDT', col: '#627EEA', fg: '#fff', g: 'Ξ', addr: COINS[1].addr },
+    { id: 'sol', name: 'Solana', std: 'SPL · SOL', col: '#9945FF', fg: '#fff', g: '◎', addr: COINS[2].addr },
+    { id: 'bsc', name: 'BNB Smart Chain', std: 'BEP-20 · BNB', col: '#F3BA2F', fg: '#1A1300', g: 'B', addr: COINS[3].addr },
+    { id: 'tron', name: 'Tron', std: 'TRC-20 · USDT', col: '#EF4444', fg: '#fff', g: 'T', addr: COINS[4].addr },
+    { id: 'xrpl', name: 'XRP Ledger', std: 'XRPL · XRP', col: '#E6E8F0', fg: '#0B0B12', g: 'X', addr: COINS[5].addr },
+    { id: 'polygon', name: 'Polygon', std: 'PoS · non utilisé', col: '#7B3FE4', fg: '#fff', g: 'P', addr: '0xDEMO0NEXUS0WALLET0FICTIVE0POLYGON0000' },
+    { id: 'arbitrum', name: 'Arbitrum One', std: 'Layer 2 · non utilisé', col: '#2D9CDB', fg: '#fff', g: 'A', addr: '0xDEMO0NEXUS0WALLET0FICTIVE0ARB00000000' }
+  ];
+  const TX = [
+    { id: 't1', k: 'in', c: 'BTC', amt: '+0,0500', eur: '+4 620,00 €', day: "Aujourd'hui", time: '14:32', st: 'pending', peer: 'bc1qdemo…x8f2', fee: '—' },
+    { id: 't2', k: 'buy', c: 'SOL', amt: '+5,40', eur: '1 001,16 €', day: "Aujourd'hui", time: '09:15', st: 'ok', peer: 'Carte démo •••• 0000', fee: '14,92 €' },
+    { id: 't3', k: 'out', c: 'ETH', amt: '−0,7500', eur: '−2 437,50 €', day: 'Hier', time: '18:47', st: 'ok', peer: '0xDEMO…F1C7', fee: '0,0006 ETH' },
+    { id: 't4', k: 'in', c: 'USDT', amt: '+1 500,00', eur: '+1 380,00 €', day: 'Hier', time: '11:02', st: 'ok', peer: 'TDEMO…n4Q', fee: '—' },
+    { id: 't5', k: 'sell', c: 'XRP', amt: '−400,00', eur: '+860,00 €', day: '8 décembre', time: '16:20', st: 'ok', peer: 'Solde EUR (démo)', fee: '12,81 €' },
+    { id: 't6', k: 'out', c: 'BNB', amt: '−2,000', eur: '−1 280,00 €', day: '8 décembre', time: '10:05', st: 'fail', peer: '0xDEMO…b3A9', fee: '0,0003 BNB' },
+    { id: 't7', k: 'buy', c: 'BTC', amt: '+0,1200', eur: '11 088,00 €', day: '5 décembre', time: '20:41', st: 'ok', peer: 'Virement démo', fee: '165,21 €' },
+    { id: 't8', k: 'in', c: 'ETH', amt: '+1,2000', eur: '+3 900,00 €', day: '3 décembre', time: '08:12', st: 'ok', peer: '0xDEMO…77eD', fee: '—' }
+  ];
+  const RANGES = { '24H': [2.61, 48, 0.025, 'h', 24, 11], '7J': [6.48, 42, 0.04, 'j', 7, 23], '1M': [-3.27, 60, 0.06, 'j', 30, 37], '1A': [48.92, 52, 0.12, 'sem.', 52, 53] };
+
+  function series(seed, n, end, pct, vol) {
+    let s = seed; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    const start = end / (1 + pct / 100), w = [0];
+    for (let i = 1; i < n; i++) w.push(w[i - 1] + (r() - 0.5) * vol);
+    return w.map((x, i) => { const t = i / (n - 1); return (start + (end - start) * t) * (1 + x - (w[0] + (w[n - 1] - w[0]) * t)); });
+  }
+  function build(v, W, H, pad) {
+    const mn = Math.min(...v), mx = Math.max(...v), n = v.length;
+    const pts = v.map((y, i) => [i * W / (n - 1), pad + (H - 2 * pad) * (1 - (y - mn) / ((mx - mn) || 1))]);
+    const line = 'M' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
+    return { line, area: line + ` L${W} ${H} L0 ${H} Z`, pts, mn, mx };
+  }
+  const chg = (c) => `<span style="color:${c >= 0 ? 'var(--up)' : 'var(--down)'};font-weight:600">${c >= 0 ? '▲ +' : '▼ '}${nf(c)} %</span>`;
+  const coinIcon = (c, size = 40, fs = 17) => `<span class="coin" aria-hidden="true" style="width:${size}px;height:${size}px;font-size:${fs}px;background:${c.col};color:${c.fg}">${c.g}</span>`;
+
+  // ---------- État ----------
+  const S = { screen: 'lock', phase: 'idle', tab: 'home', anim: true, hide: false, range: '7J', sheet: null, step: 'form', coin: 'BTC',
+    amt: '0,0150', to: '', eurAmt: '250', q: '', mf: 'all', mOpen: 'BTC', af: 'all', aOpen: 't1', nSel: 'btc', off: { polygon: true, arbitrum: true },
+    faceId: true, twoFa: true, autoLock: true, notif: true, toast: '' };
+  let toastT, scanT;
+  function set(o, anim) { Object.assign(S, o); S.anim = !!anim; render(); }
+  function toast(m) { clearTimeout(toastT); set({ toast: m }); toastT = setTimeout(() => set({ toast: '' }), 2800); }
+  function copy(text) {
+    const ok = () => toast('Adresse fictive copiée. Elle est invalide : ne l’utilisez jamais pour de vrais fonds.');
+    try { navigator.clipboard.writeText(text).then(ok, () => toast('Copie indisponible dans ce navigateur.')); } catch (e) { toast('Copie indisponible dans ce navigateur.'); }
+  }
+
+  // ---------- Écrans ----------
+  function lock() {
+    const P = S.phase;
+    const t = { idle: ['Déverrouiller', 'Touchez le bouton pour vous connecter avec Face ID.'], scanning: ['Analyse Face ID…', 'Maintenez votre visage dans le cadre.'], ok: ['Identité vérifiée', 'Bienvenue sur votre compte de démonstration.'] }[P];
+    const ring = P === 'ok' ? 'rgba(52,211,153,.6)' : P === 'scanning' ? 'rgba(46,155,255,.7)' : '#2A2A40';
+    return `<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(40px + env(safe-area-inset-top)) 28px calc(36px + env(safe-area-inset-bottom))">
+      <div class="glow" aria-hidden="true" style="position:absolute;top:120px;left:50%;width:360px;height:360px;margin-left:-180px;border-radius:50%;background:radial-gradient(circle,rgba(139,92,246,.28),rgba(46,155,255,.10) 45%,transparent 70%)"></div>
+      <div class="row" style="align-self:stretch;justify-content:space-between;position:relative"><span class="mut" style="font-size:12px">Prototype</span><span class="badge">MODE DÉMO</span></div>
+      <div class="col" style="margin-top:48px;align-items:center;gap:18px;position:relative">
+        <svg width="72" height="72" viewBox="0 0 48 48" role="img" aria-label="Logo NEXUS WALLET"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A78BFA"/><stop offset="1" stop-color="#2E9BFF"/></linearGradient></defs><polygon points="24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5" fill="rgba(139,92,246,.10)" stroke="url(#lg)" stroke-width="2" stroke-linejoin="round"/><path d="M17 32V16l14 16V16" fill="none" stroke="url(#lg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="col" style="align-items:center;gap:6px"><h1 style="font-size:30px;letter-spacing:.14em">NEXUS WALLET</h1><p class="mut" style="margin:0;font-size:14px">Votre portefeuille crypto, sécurisé.</p></div>
+      </div>
+      <div class="col" style="flex:1;align-items:center;justify-content:center;gap:22px;position:relative">
+        <button data-act="scan" aria-label="Se connecter avec Face ID" style="width:132px;height:132px;border-radius:36px;border:1px solid ${ring};background:#0F0F18;position:relative;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px rgba(139,92,246,.06),0 20px 60px -20px rgba(139,92,246,.6);transition:border-color .3s">
+          ${P === 'ok' ? `<span class="pop" style="color:var(--up)">${svg(I.check, 60, 2)}</span>` : `<span style="color:${P === 'scanning' ? '#7DBBFF' : '#C4B5FD'}">${svg(I.face, 64, 1.4)}</span>`}
+          ${P === 'scanning' ? '<span class="scan" aria-hidden="true"></span>' : ''}
+        </button>
+        <div class="col" aria-live="polite" style="align-items:center;gap:6px;text-align:center;min-height:52px"><b style="font-size:17px">${t[0]}</b><span class="mut" style="font-size:13px;max-width:280px">${t[1]}</span></div>
+      </div>
+      <div class="col" style="align-self:stretch;gap:14px;position:relative">
+        ${P === 'ok' ? `<button data-act="enter" class="cta grad press pop">Accéder au portefeuille ${svg(I.arrow, 18)}</button>` : `<button data-act="scan" class="cta grad press">Se connecter avec Face ID</button>`}
+        <div class="row" style="justify-content:center;gap:8px;font-size:12px;color:var(--mut2)">${svg(I.lock, 14)} Authentification simulée · aucune donnée biométrique</div>
+      </div>
+    </div>`;
+  }
+
+  function home() {
+    const R = RANGES[S.range], vals = series(R[5], R[1], TOTAL, R[0], R[2]), ch = build(vals, 342, 150, 14);
+    home.ctx = { vals, ch, R };
+    const h = S.hide, last = ch.pts[ch.pts.length - 1];
+    const acts = [['send', 'Envoyer', I.send, 'grad', ''], ['receive', 'Recevoir', I.recv, '', '#C4B5FD'], ['buy', 'Acheter', I.plus, '', '#7DBBFF'], ['sell', 'Vendre', I.minus, '', '#E4E4F0']];
+    return `<div class="scroll ${S.anim ? 'anim' : ''}">
+      <div aria-hidden="true" style="position:absolute;top:-140px;left:-60px;width:420px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(139,92,246,.20),rgba(46,155,255,.06) 50%,transparent 70%);pointer-events:none;animation:none"></div>
+      <header class="row" style="position:relative">
+        <div aria-hidden="true" style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#8B5CF6,#2E9BFF);display:flex;align-items:center;justify-content:center;font:600 14px var(--num);flex:none">UD</div>
+        <div class="col" style="flex:1;min-width:0"><span class="mut" style="font-size:12px">Bonjour,</span><b style="font-size:15px">Utilisateur démo</b></div>
+        <span class="badge">DÉMO</span>
+        <button class="iconbtn press" data-act="toast" data-arg="Aucune notification : compte de démonstration." aria-label="Notifications">${svg(I.bell, 20, 1.8)}<span style="position:absolute;top:10px;right:11px;width:7px;height:7px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 2px #101018"></span></button>
+      </header>
+      <section class="col" style="gap:8px;position:relative">
+        <div class="row" style="gap:6px"><span class="mut" style="font-size:13px">Solde total du portefeuille</span>
+          <button data-act="hide" aria-label="${h ? 'Afficher' : 'Masquer'} le solde" style="width:32px;height:32px;border:0;background:none;color:var(--mut);margin:-6px 0">${svg(I.eye, 18, 1.8)}</button>
+          <span class="row" style="margin-left:auto;gap:6px;font-size:12px;color:#C9C9DC;padding:5px 10px;border-radius:999px;background:#11111B;border:1px solid #22223A"><span style="width:6px;height:6px;border-radius:50%;background:var(--up)"></span>6 réseaux</span></div>
+        <div class="num" style="font-weight:700;font-size:40px;line-height:1.05;letter-spacing:-.02em">${h ? '•••••• €' : eur(TOTAL)}</div>
+        <div style="font-size:13px;color:#A8A8C0">${h ? '≈ •••• BTC · •••• ETH' : `≈ ${nf(TOTAL / BTC, 5)} BTC · ${nf(TOTAL / ETH, 4)} ETH`}</div>
+        <div class="row" style="gap:10px;flex-wrap:wrap"><span class="num" style="font-weight:600;font-size:13px;padding:5px 10px;border-radius:8px;color:var(--up);background:rgba(52,211,153,.12)">▲ +${nf(DAY)} %</span><span style="font-size:13px;color:#A8A8C0">${h ? '••••' : '+' + eur(TOTAL - TOTAL / (1 + DAY / 100))} aujourd'hui</span></div>
+      </section>
+      <section class="card col" style="padding:16px 0 14px;gap:10px">
+        <div class="row" style="justify-content:space-between;align-items:baseline;padding:0 16px;min-height:36px">
+          <div class="col" style="gap:2px"><span id="chLabel" class="mut" style="font-size:12px">Évolution · ${S.range}</span><span id="chValue" class="num" style="font-weight:600;font-size:16px">${h ? '•••• €' : eur(TOTAL)}</span></div>
+          <span class="num" style="font-size:13px">${chg(R[0])}</span></div>
+        <div id="chart" style="position:relative;height:150px;touch-action:none;cursor:crosshair">
+          <svg viewBox="0 0 342 150" preserveAspectRatio="none" style="display:block;width:100%;height:150px" aria-hidden="true">
+            <defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#2E9BFF"/></linearGradient><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6D5BFF" stop-opacity=".35"/><stop offset="1" stop-color="#2E9BFF" stop-opacity="0"/></linearGradient></defs>
+            <path d="M0 40H342M0 75H342M0 110H342" stroke="#1C1C2C" stroke-dasharray="2 4"/>
+            <path d="${ch.area}" fill="url(#ga)"/>
+            <path class="draw" d="${ch.line}" fill="none" stroke="url(#gl)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <div id="scrubLine" hidden style="position:absolute;top:0;bottom:0;width:1px;background:rgba(196,181,253,.45)"></div>
+          <div id="dot" style="position:absolute;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(139,92,246,.45),0 0 18px #8B5CF6;left:calc(100% - 2px);top:${last[1].toFixed(1)}px"></div>
+        </div>
+        <div class="row" style="justify-content:space-between;padding:0 16px;font-size:11px;color:var(--mut2)"><span>Bas ${h ? '••••' : eur(ch.mn)}</span><span>Haut ${h ? '••••' : eur(ch.mx)}</span></div>
+        <div role="group" aria-label="Période" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:2px 16px 0;padding:4px;border-radius:14px;background:#08080E;border:1px solid #1C1C2C">
+          ${Object.keys(RANGES).map((k) => `<button data-act="range" data-arg="${k}" aria-pressed="${k === S.range}" class="num press ${k === S.range ? 'grad' : ''}" style="height:34px;border-radius:10px;border:0;font-weight:600;font-size:13px;${k === S.range ? '' : 'background:none;color:var(--mut)'}">${k}</button>`).join('')}
+        </div>
+      </section>
+      <section style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+        ${acts.map(([k, l, ic, cls, col]) => `<button data-act="sheet" data-arg="${k}" class="press col" style="align-items:center;gap:8px;background:none;border:0;font-size:12px;font-weight:500;color:#E4E4F0;padding:0">
+          <span class="${cls}" style="width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;${cls ? 'box-shadow:0 10px 26px -10px rgba(110,100,255,.9)' : `background:var(--s3);border:1px solid var(--line2);color:${col}`}">${svg(ic)}</span>${l}</button>`).join('')}
+      </section>
+      <section class="col" style="gap:4px">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2>Mes actifs</h2><button data-act="tab" data-arg="wallet" style="border:0;background:none;color:#A78BFA;font-size:13px;padding:10px 0">Voir tout</button></div>
+        ${COINS.map((c, i) => { const sp = build(series(i * 977 + 31, 24, 1, c.c, 0.05), 56, 26, 3);
+          return `<div class="lrow">${coinIcon(c)}<div class="col" style="flex:1;min-width:0;gap:2px"><b style="font-size:15px">${c.n}</b><span class="mut" style="font-size:12px">${nf(c.q, c.d)} ${c.s}</span></div>
+          <svg width="56" height="26" viewBox="0 0 56 26" aria-hidden="true" style="flex:none"><path d="${sp.line}" fill="none" stroke="${c.c >= 0 ? '#34D399' : '#F87171'}" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <div class="col" style="align-items:flex-end;gap:2px;width:96px;flex:none"><span class="num" style="font-weight:600;font-size:14px">${h ? '••••' : eur(c.q * c.p)}</span><span style="font-size:12px">${chg(c.c)}</span></div></div>`; }).join('')}
+      </section>
+      <p style="margin:0;text-align:center;font-size:11px;color:var(--mut2)">Données de démonstration · aucune valeur réelle · cours fictifs</p>
+    </div>`;
+  }
+
+  function market() {
+    const big = (n) => n >= 1e12 ? nf(n / 1e12) + ' T€' : n >= 1e9 ? nf(n / 1e9, 1) + ' Md€' : nf(n / 1e6, 0) + ' M€';
+    const pr = (n) => nf(n, n < 10 ? 4 : 2) + ' €';
+    const order = ['BTC', 'ETH', 'USDT', 'XRP', 'BNB', 'SOL'].map(coin);
+    const q = S.q.trim().toLowerCase();
+    const list = order.filter((c) => (!q || c.s.toLowerCase().includes(q) || c.n.toLowerCase().includes(q)) && (S.mf === 'all' || (S.mf === 'up' && c.c > 0) || (S.mf === 'down' && c.c < 0) || (S.mf === 'fav' && ['BTC', 'ETH', 'SOL'].includes(c.s))));
+    const rows = list.map((c) => {
+      const i = COINS.indexOf(c), v = series(i * 613 + 7, 40, c.p, c.c, 0.05), sp = build(v.filter((_, k) => k % 2 === 0), 60, 28, 3), bg = build(v, 318, 90, 8);
+      const col = c.c >= 0 ? '#34D399' : '#F87171', bgc = c.c >= 0 ? 'rgba(52,211,153,.12)' : 'rgba(248,113,113,.12)', open = S.mOpen === c.s;
+      return `<div style="border-top:1px solid #171724"><button class="lrow" data-act="mOpen" data-arg="${c.s}" aria-expanded="${open}">${coinIcon(c, 38, 16)}
+        <span class="col" style="flex:1;min-width:0;gap:2px"><span style="font-weight:600;font-size:15px">${c.s} <span class="mut" style="font-weight:400;font-size:13px">${c.n}</span></span><span style="font-size:12px;color:var(--mut2)">Cap. fictive ${big(c.cap)}</span></span>
+        <svg width="60" height="28" viewBox="0 0 60 28" aria-hidden="true" style="flex:none"><path d="${sp.line}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <span class="col" style="width:96px;flex:none;align-items:flex-end;gap:2px"><span class="num" style="font-weight:600;font-size:14px">${pr(c.p)}</span><span style="font-size:12px;font-weight:600;padding:2px 6px;border-radius:6px;color:${col};background:${bgc}">${c.c >= 0 ? '+' : ''}${nf(c.c)} %</span></span></button>
+        ${open ? `<div class="panel" style="margin:0 0 14px;padding:14px;gap:12px"><svg viewBox="0 0 318 90" preserveAspectRatio="none" style="width:100%;height:90px;display:block" aria-hidden="true"><path d="${bg.area}" fill="${bgc}"/><path class="draw" d="${bg.line}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 16px">${[['Haut 24 h', pr(bg.mx)], ['Bas 24 h', pr(bg.mn)], ['Volume 24 h (fictif)', big(c.vol)], ['Réseau', c.net]].map(([a, b]) => `<div class="col" style="gap:2px"><span style="color:var(--mut2)">${a}</span><span class="num" style="font-weight:600;font-size:13px">${b}</span></div>`).join('')}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button data-act="trade" data-arg="buy:${c.s}" class="grad press" style="height:44px;border-radius:14px;font-weight:600">Acheter</button><button data-act="trade" data-arg="sell:${c.s}" class="press" style="height:44px;border-radius:14px;font-weight:600;border:1px solid var(--line2);background:var(--s3)">Vendre</button></div></div>` : ''}</div>`;
+    }).join('');
+    return `<div class="scroll ${S.anim ? 'anim' : ''}">
+      <header class="row" style="justify-content:space-between"><h1>Marché</h1><span class="badge">COURS FICTIFS</span></header>
+      <label class="row" style="gap:10px;height:48px;padding:0 14px;border-radius:16px;background:var(--s2);border:1px solid #22223A;color:var(--mut2)">${svg(I.search, 18)}<input id="q" type="search" value="${esc(S.q)}" placeholder="Rechercher BTC, Ethereum…" aria-label="Rechercher une cryptomonnaie" style="flex:1;min-width:0;height:44px;border:0;background:none;font-size:15px;outline:none;color:var(--fg)"></label>
+      <section style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="col" style="padding:14px;border-radius:18px;gap:6px;background:linear-gradient(160deg,rgba(139,92,246,.22),#11111B 60%);border:1px solid #2A2446"><span style="font-size:12px;color:#B9B0E0">Plus forte hausse</span><b class="num" style="font-size:18px">Solana</b><span class="num" style="font-size:13px">${chg(5.62)}</span></div>
+        <div class="col" style="padding:14px;border-radius:18px;gap:6px;background:linear-gradient(160deg,rgba(46,155,255,.20),#11111B 60%);border:1px solid #1F3050"><span style="font-size:12px;color:#A9C8EC">Indice démo NX6</span><b class="num" style="font-size:18px">2 418,37</b><span class="num" style="font-size:13px">${chg(2.14)}</span></div>
+      </section>
+      <div class="chips" role="group" aria-label="Filtres">${[['all', 'Tout'], ['fav', 'Favoris'], ['up', 'En hausse'], ['down', 'En baisse']].map(([k, l]) => `<button data-act="mf" data-arg="${k}" class="chip press ${S.mf === k ? 'on' : ''}" aria-pressed="${S.mf === k}">${l}</button>`).join('')}</div>
+      <section id="mkt" class="col"><div class="row" style="font-size:11px;color:var(--mut2);padding-bottom:8px;text-transform:uppercase;letter-spacing:.08em"><span style="flex:1">Actif</span><span>Prix · 24 h</span></div>
+        ${rows || `<p class="mut" style="text-align:center;margin:20px 0;font-size:14px">Aucun actif ne correspond à « ${esc(S.q)} ».</p>`}</section>
+      <p style="margin:0;text-align:center;font-size:11px;color:var(--mut2)">Cours, volumes et capitalisations fictifs.</p>
+    </div>`;
+  }
+
+  function activity() {
+    const K = { in: ['Reçu', I.recv, 'rgba(52,211,153,.12)', '#34D399', 'De'], out: ['Envoyé', I.send, 'rgba(139,92,246,.14)', '#C4B5FD', 'Vers'], buy: ['Acheté', I.plus, 'rgba(46,155,255,.14)', '#7DBBFF', 'Moyen'], sell: ['Vendu', I.minus, 'rgba(255,255,255,.07)', '#E4E4F0', 'Crédité sur'] };
+    const ST = { ok: ['Confirmée', '#34D399'], pending: ['En attente · 2/6 confirmations', '#F5C26B'], fail: ['Échouée', '#F87171'] };
+    let last = '';
+    const rows = TX.filter((t) => S.af === 'all' || t.k === S.af).map((t) => {
+      const c = coin(t.c), k = K[t.k], head = t.day !== last, open = S.aOpen === t.id; last = t.day;
+      const hsh = [...t.id].reduce((a, x) => (a * 33 + x.charCodeAt(0)) >>> 0, 5381);
+      return `${head ? `<h3 class="h3">${t.day}</h3>` : ''}<div><button class="lrow" data-act="aOpen" data-arg="${t.id}" aria-expanded="${open}">
+        <span aria-hidden="true" style="position:relative;width:42px;height:42px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;background:${k[2]};color:${k[3]}">${svg(k[1], 20)}<span style="position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 9px var(--num);box-shadow:0 0 0 2px var(--bg);background:${c.col};color:${c.fg}">${c.g}</span></span>
+        <span class="col" style="flex:1;min-width:0;gap:2px"><b style="font-size:15px">${k[0]} ${t.c}</b><span class="mut" style="font-size:12px">${t.time} · ${ST[t.st][0].split(' ·')[0]}</span></span>
+        <span class="col" style="align-items:flex-end;gap:2px"><span class="num" style="font-weight:600;font-size:14px;color:${t.st === 'fail' ? 'var(--mut2)' : t.k === 'in' || t.k === 'buy' ? 'var(--up)' : 'var(--fg)'}">${t.amt} ${t.c}</span><span class="mut" style="font-size:12px">${t.eur}</span></span></button>
+        ${open ? `<div class="panel" style="margin:2px 0 10px"><div class="kv"><span>Statut</span><b style="color:${ST[t.st][1]}">${ST[t.st][0]}</b></div><div class="kv"><span>Réseau</span><span>${c.net}</span></div><div class="kv"><span>${k[4]}</span><span class="num">${t.peer}</span></div><div class="kv"><span>Frais</span><span>${t.fee}</span></div><div class="kv"><span>Hash (fictif)</span><span class="num">0xdemo${hsh.toString(16).slice(0, 4)}…${((hsh * 7) >>> 0).toString(16).slice(-4)}</span></div></div>` : ''}</div>`;
+    }).join('');
+    return `<div class="scroll ${S.anim ? 'anim' : ''}">
+      <header class="row" style="justify-content:space-between"><h1>Activité</h1><span class="badge">HISTORIQUE FICTIF</span></header>
+      <section style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="col" style="padding:14px;border-radius:18px;background:var(--s2);border:1px solid var(--line);gap:4px"><span class="mut" style="font-size:12px">Entrées · décembre</span><b class="num" style="font-size:18px;color:var(--up)">+18 420,00 €</b></div>
+        <div class="col" style="padding:14px;border-radius:18px;background:var(--s2);border:1px solid var(--line);gap:4px"><span class="mut" style="font-size:12px">Sorties · décembre</span><b class="num" style="font-size:18px">−6 245,30 €</b></div>
+      </section>
+      <div class="chips" role="group" aria-label="Type">${[['all', 'Tout'], ['in', 'Reçus'], ['out', 'Envoyés'], ['buy', 'Achats'], ['sell', 'Ventes']].map(([k, l]) => `<button data-act="af" data-arg="${k}" class="chip press ${S.af === k ? 'on' : ''}" aria-pressed="${S.af === k}">${l}</button>`).join('')}</div>
+      <section class="col" style="gap:4px">${rows}</section>
+      <p style="margin:0;text-align:center;font-size:11px;color:var(--mut2)">Transactions de démonstration · aucune n'existe sur une blockchain.</p>
+    </div>`;
+  }
+
+  function wallet() {
+    const arc = (a0, a1) => { const r = 56, f = (a) => [68 + r * Math.sin(a), 68 - r * Math.cos(a)], p0 = f(a0), p1 = f(a1); return `M${p0[0].toFixed(2)} ${p0[1].toFixed(2)} A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${p1[0].toFixed(2)} ${p1[1].toFixed(2)}`; };
+    let acc = 0;
+    const segs = COINS.map((c) => { const pct = c.q * c.p / TOTAL, span = pct * Math.PI * 2, d = arc(acc + 0.08, acc + Math.max(span - 0.08, 0.09)); acc += span; return `<path d="${d}" fill="none" stroke="${c.col}" stroke-width="16" stroke-linecap="round"/>`; }).join('');
+    const nets = NETS.map((r) => { const on = !S.off[r.id], open = S.nSel === r.id;
+      return `<div style="border-radius:16px;background:var(--s1);border:1px solid ${open ? '#3B2F6E' : '#1C1C2C'};overflow:hidden">
+        <div class="row" style="gap:10px;padding:8px 12px 8px 8px"><button data-act="nSel" data-arg="${r.id}" aria-expanded="${open}" class="lrow" style="margin:0;width:auto;flex:1;min-width:0;padding:4px 6px;min-height:44px">
+          <span aria-hidden="true" style="width:34px;height:34px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font:700 14px var(--num);background:${r.col};color:${r.fg}">${r.g}</span>
+          <span class="col" style="gap:1px;min-width:0"><b style="font-size:14px">${r.name}</b><span class="mut" style="font-size:12px">${r.std}</span></span></button>
+          <button data-act="net" data-arg="${r.id}" aria-pressed="${on}" aria-label="${on ? 'Désactiver' : 'Activer'} ${r.name}" style="width:52px;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center"><span class="sw ${on ? 'on' : ''}"><i></i></span></button></div>
+        ${open ? (on ? `<div class="row" style="gap:10px;padding:10px 12px 12px 14px;border-top:1px solid #1C1C2C"><div class="col" style="flex:1;min-width:0;gap:2px"><span class="mut" style="font-size:11px">Adresse de démonstration (invalide)</span><span class="num" style="font-size:12px;line-height:1.35;word-break:break-all">${r.addr}</span></div>
+          <button data-act="copy" data-arg="${r.addr}" class="press" style="flex:none;height:40px;padding:0 12px;border-radius:12px;border:1px solid #34345A;background:#1C1C2E;font-weight:600;font-size:12px">Copier</button></div>`
+          : `<p class="mut" style="margin:0;padding:10px 14px 12px;border-top:1px solid #1C1C2C;font-size:12px">Réseau désactivé. Activez-le pour afficher l'adresse de démonstration.</p>`) : ''}</div>`; }).join('');
+    return `<div class="scroll ${S.anim ? 'anim' : ''}">
+      <header class="row" style="justify-content:space-between"><h1>Portefeuille</h1><span class="badge">DÉMO</span></header>
+      <section class="card row" style="padding:18px;gap:18px">
+        <div style="position:relative;width:136px;height:136px;flex:none"><svg class="donut" width="136" height="136" viewBox="0 0 136 136" role="img" aria-label="Répartition du portefeuille de démonstration"><circle cx="68" cy="68" r="56" fill="none" stroke="#171724" stroke-width="16"/>${segs}</svg>
+          <div class="col" style="position:absolute;inset:0;align-items:center;justify-content:center;gap:2px"><span class="mut" style="font-size:11px">Total</span><b class="num" style="font-size:15px">${S.hide ? '••••' : '125 840 €'}</b></div></div>
+        <ul class="col" style="list-style:none;margin:0;padding:0;flex:1;gap:7px;min-width:0">${COINS.map((c) => `<li class="row" style="gap:8px;font-size:13px"><span style="width:10px;height:10px;border-radius:3px;background:${c.col}"></span><span style="flex:1">${c.s}</span><b class="num">${nf(c.q * c.p / TOTAL * 100, 1)} %</b></li>`).join('')}</ul>
+      </section>
+      <section class="col" style="gap:2px"><h2 style="margin-bottom:8px">Avoirs</h2>
+        ${COINS.map((c) => `<div class="row" style="padding:9px 0">${coinIcon(c, 38, 16)}<div class="col" style="flex:1;min-width:0;gap:6px"><div class="kv"><b style="font-size:14px">${c.n}</b><b class="num" style="font-size:14px">${S.hide ? '••••' : eur(c.q * c.p)}</b></div>
+          <div style="height:4px;border-radius:2px;background:#171724;overflow:hidden"><div style="height:100%;border-radius:2px;background:${c.col};width:${(c.q * c.p / TOTAL * 100).toFixed(1)}%"></div></div><span class="mut" style="font-size:12px">${nf(c.q, c.d)} ${c.s}</span></div></div>`).join('')}
+      </section>
+      <section class="col" style="gap:10px"><div class="row" style="justify-content:space-between;align-items:baseline"><h2>Réseaux &amp; adresses</h2><span class="mut" style="font-size:12px">${NETS.filter((r) => !S.off[r.id]).length} actifs</span></div>${nets}</section>
+      <p style="margin:0;text-align:center;font-size:11px;color:var(--mut2)">Adresses fictives, invalides sur la blockchain. N'envoyez jamais de fonds réels.</p>
+    </div>`;
+  }
+
+  function profile() {
+    const item = (act, arg, icon, label, sub, right, tint) => `<button data-act="${act}" data-arg="${arg}" class="lrow" style="margin:0;width:100%;border-radius:0;min-height:60px;padding:10px 14px;border-bottom:1px solid #171724">
+      <span aria-hidden="true" style="width:36px;height:36px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;background:${tint ? 'rgba(46,155,255,.12);color:#7DBBFF' : 'rgba(139,92,246,.14);color:#C4B5FD'}">${svg(icon, 19, 1.8)}</span>
+      <span class="col" style="flex:1;min-width:0;gap:2px"><b style="font-size:14px">${label}</b>${sub ? `<span class="mut" style="font-size:12px">${sub}</span>` : ''}</span>${right}</button>`;
+    const sw = (k) => `<span class="sw ${S[k] ? 'on' : ''}" aria-hidden="true"><i></i></span>`;
+    const chev = `<span style="color:#6E6E88">${svg(I.chev, 18)}</span>`;
+    return `<div class="scroll ${S.anim ? 'anim' : ''}">
+      <header class="row" style="justify-content:space-between"><h1>Profil</h1><span class="badge">DÉMO</span></header>
+      <section class="row" style="padding:18px;border-radius:22px;gap:14px;background:linear-gradient(150deg,rgba(139,92,246,.20),#11111B 55%,rgba(46,155,255,.10));border:1px solid #2A2446">
+        <div aria-hidden="true" style="width:60px;height:60px;border-radius:50%;flex:none;background:linear-gradient(135deg,#8B5CF6,#2E9BFF);display:flex;align-items:center;justify-content:center;font:700 20px var(--num);box-shadow:0 0 0 3px var(--bg),0 0 0 5px rgba(139,92,246,.5)">UD</div>
+        <div class="col" style="flex:1;gap:3px;min-width:0"><b class="num" style="font-size:18px">Utilisateur démo</b><span style="font-size:13px;color:#A8A8C0">ID de démo · NX-000000</span>
+          <span class="row" style="align-self:flex-start;gap:6px;margin-top:4px;font-size:11px;font-weight:600;color:var(--up);padding:4px 8px;border-radius:999px;background:rgba(52,211,153,.12)">${svg(I.shield, 12, 2.4)} Compte fictif · niveau Premium</span></div>
+      </section>
+      <section class="col" style="gap:8px"><h3 class="h3">Sécurité</h3><div style="border-radius:18px;background:var(--s1);border:1px solid #1C1C2C;overflow:hidden">
+        ${item('sw', 'faceId', I.face, 'Connexion avec Face ID', S.faceId ? 'Activée · simulée dans ce prototype' : 'Désactivée', sw('faceId'))}
+        ${item('sw', 'twoFa', I.shield, 'Double authentification', S.twoFa ? 'Application d’authentification (démo)' : 'Désactivée', sw('twoFa'))}
+        ${item('sw', 'autoLock', I.clock, 'Verrouillage automatique', S.autoLock ? 'Après 1 minute d’inactivité' : 'Jamais', sw('autoLock'))}
+        ${item('toast', 'Mode démo : aucune phrase de récupération n’existe. Dans une vraie application, elle ne doit jamais être partagée.', I.key, 'Phrase de récupération', 'Sauvegarde du portefeuille', chev)}
+        ${item('toast', 'Seul cet appareil de démonstration est connecté.', I.device, 'Appareils connectés', '1 appareil (démo)', chev)}
+      </div></section>
+      <section class="col" style="gap:8px"><h3 class="h3">Préférences</h3><div style="border-radius:18px;background:var(--s1);border:1px solid #1C1C2C;overflow:hidden">
+        ${item('toast', 'Devise de démonstration : euro (EUR).', I.euro, 'Devise d’affichage', '', '<span style="font-size:13px;color:#A8A8C0">EUR €</span>', 1)}
+        ${item('toast', 'Langue du prototype : français.', I.globe, 'Langue', '', '<span style="font-size:13px;color:#A8A8C0">Français</span>', 1)}
+        ${item('sw', 'notif', I.bell, 'Notifications', '', sw('notif'), 1)}
+        ${item('hide', '', I.eye, 'Masquer les soldes', '', sw('hide'), 1)}
+        ${item('tab', 'wallet', I.wallet, 'Réseaux blockchain', '', '<span style="font-size:13px;color:#A8A8C0">Gérer</span>', 1)}
+      </div></section>
+      <button data-act="lock" class="press row" style="height:52px;border-radius:16px;justify-content:center;gap:10px;border:1px solid rgba(248,113,113,.35);background:rgba(248,113,113,.08);color:#FCA5A5;font-weight:600;font-size:15px">${svg(I.lock, 18)} Verrouiller l'application</button>
+      <p style="margin:0;text-align:center;font-size:11px;color:var(--mut2)">NEXUS WALLET 1.0 · prototype de démonstration<br>Aucun compte réel, aucune donnée personnelle.</p>
+    </div>`;
+  }
+
+  // ---------- Panneau Envoyer / Recevoir / Acheter / Vendre ----------
+  function qrPath(addr) {
+    let h = [...addr].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 2147483647, 7), d = '';
+    const finder = (x, y) => { for (const [cx, cy] of [[0, 0], [18, 0], [0, 18]]) { const dx = x - cx, dy = y - cy; if (dx >= 0 && dx < 7 && dy >= 0 && dy < 7) return (dx === 0 || dx === 6 || dy === 0 || dy === 6 || (dx > 1 && dx < 5 && dy > 1 && dy < 5)) ? 1 : 0; } return -1; };
+    for (let y = 0; y < 25; y++) for (let x = 0; x < 25; x++) {
+      let f = finder(x, y); if (f === -1) { if (x > 9 && x < 15 && y > 9 && y < 15) f = 0; else { h = (h * 16807) % 2147483647; f = h % 100 < 47 ? 1 : 0; } }
+      if (f) d += `M${x} ${y}h1v1h-1z`;
+    }
+    return d; // motif décoratif : n'encode aucune donnée
+  }
+  const FEES = { BTC: 0.00004, ETH: 0.0006, SOL: 0.00001, BNB: 0.0003, USDT: 1, XRP: 0.00002 };
+  function sheetCalc() {
+    const c = coin(S.coin), a = num(S.amt), e = num(S.eurAmt), fee = FEES[c.s], tq = e > 0 ? e * (1 - 0.0149) / c.p : 0;
+    return { c, a, e, fee, tq, amtEur: eur(a * c.p), feeTxt: `${nf(fee, fee < 1 ? 5 : 2)} ${c.s} ≈ ${eur(fee * c.p)}`, tqTxt: `${nf(tq, c.d + 2)} ${c.s}`, tfTxt: eur(e * 0.0149) };
+  }
+  function sheet() {
+    const sh = S.sheet, st = S.step, k = sheetCalc(), c = k.c;
+    const title = { send: 'Envoyer', receive: 'Recevoir', buy: 'Acheter', sell: 'Vendre' }[sh] + (st === 'review' ? ' · Vérification' : '');
+    const label = sh === 'receive' ? 'Terminé' : st === 'done' ? 'Fermer' : sh === 'send' ? (st === 'form' ? 'Vérifier' : 'Confirmer (simulation)') : sh === 'buy' ? 'Acheter (simulation)' : 'Vendre (simulation)';
+    let body = '';
+    if (st === 'form') body += `<div class="col" style="gap:8px"><span class="mut" style="font-size:12px">Actif</span><div class="chips">${COINS.map((x) => `<button data-act="coin" data-arg="${x.s}" aria-pressed="${x.s === S.coin}" class="chip press ${x.s === S.coin ? 'on' : ''}" style="height:40px;padding:0 12px 0 6px;display:flex;align-items:center;gap:8px">${coinIcon(x, 26, 12)}${x.s}</button>`).join('')}</div></div>`;
+    if (sh === 'receive') body += `<div class="col" style="align-items:center;gap:14px"><span style="font-size:13px;color:#A8A8C0">Réseau : <b style="color:var(--fg)">${c.net}</b></span>
+      <div style="position:relative;width:208px;height:208px;padding:14px;border-radius:22px;background:#F7F7FB;box-shadow:0 20px 50px -20px rgba(139,92,246,.7)"><svg viewBox="0 0 25 25" width="180" height="180" shape-rendering="crispEdges" role="img" aria-label="QR code décoratif de démonstration"><path d="${qrPath(c.addr)}" fill="#0B0B14"/></svg>
+        <span aria-hidden="true" style="position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:12px;background:#0B0B14;border:4px solid #F7F7FB;display:flex;align-items:center;justify-content:center;font:700 18px var(--num);color:${c.col === '#E6E8F0' ? '#fff' : c.col}">${c.g}</span></div>
+      <div class="row" style="align-self:stretch;gap:10px;padding:12px 12px 12px 14px;border-radius:16px;background:var(--s3);border:1px solid #24243A"><div class="col" style="flex:1;min-width:0;gap:2px"><span class="mut" style="font-size:11px">Adresse ${c.s} (fictive)</span><span class="num" style="font-size:13px;line-height:1.35;word-break:break-all">${c.addr}</span></div>
+        <button data-act="copy" data-arg="${c.addr}" class="press" style="flex:none;height:44px;padding:0 14px;border-radius:12px;border:1px solid #34345A;background:#1C1C2E;font-weight:600;font-size:13px">Copier</button></div>
+      <p style="margin:0;font-size:12px;color:var(--warn);text-align:center">Adresse et QR code de démonstration, invalides sur la blockchain. N'envoyez jamais de fonds réels.</p></div>`;
+    if (sh === 'send' && st === 'form') body += `<div class="col" style="gap:12px">
+      <label class="col mut" style="gap:6px;font-size:12px">Adresse du destinataire<input id="to" class="field" type="text" value="${esc(S.to)}" placeholder="Saisissez une adresse (démo)" autocomplete="off"></label>
+      <label class="col mut" style="gap:6px;font-size:12px">Montant (${c.s})<input id="amt" class="field big" type="text" inputmode="decimal" value="${esc(S.amt)}"></label>
+      <div class="kv" style="font-size:12px;color:#A8A8C0"><span style="color:#A8A8C0">Disponible : ${nf(c.q, c.d)} ${c.s}</span><span>≈ <span id="amtEur">${k.amtEur}</span></span></div>
+      <div class="panel" style="font-size:13px"><div class="kv"><span>Réseau</span><span>${c.net}</span></div><div class="kv"><span>Frais estimés (fictifs)</span><span>${k.feeTxt}</span></div></div></div>`;
+    if ((sh === 'buy' || sh === 'sell') && st === 'form') body += `<div class="col" style="gap:12px">
+      <label class="col mut" style="gap:6px;font-size:12px">Montant en euros<input id="eurAmt" class="field big" type="text" inputmode="decimal" value="${esc(S.eurAmt)}"></label>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${['100', '250', '500', '1000'].map((v) => `<button data-act="preset" data-arg="${v}" class="press num" style="height:40px;border-radius:12px;border:1px solid var(--line2);background:var(--s3);font-weight:600;font-size:13px">${v} €</button>`).join('')}</div>
+      <div class="panel" style="font-size:13px"><div class="kv"><span>Cours fictif</span><span>${eur(c.p)}</span></div><div class="kv"><span>${sh === 'sell' ? 'Vous vendez' : 'Vous recevez'}</span><b id="tq">${k.tqTxt}</b></div><div class="kv"><span>Frais (1,49 %)</span><span id="tf">${k.tfTxt}</span></div><div class="kv"><span>${sh === 'sell' ? 'Crédité sur' : 'Paiement'}</span><span>${sh === 'sell' ? 'Solde EUR (démo)' : 'Carte de démo •••• 0000'}</span></div></div></div>`;
+    if (st === 'review') body += `<div class="panel" style="font-size:13px;padding:14px;gap:10px"><div class="col" style="align-items:center;gap:4px;padding:6px 0 12px"><span class="mut">Vous envoyez</span><b class="num" style="font-size:28px">${esc(S.amt)} ${c.s}</b><span style="color:#A8A8C0">≈ ${k.amtEur}</span></div>
+      <div class="kv"><span>Vers</span><span class="num" style="text-align:right;word-break:break-all">${S.to ? esc(S.to.length > 22 ? S.to.slice(0, 10) + '…' + S.to.slice(-8) : S.to) : 'Adresse de démo'}</span></div><div class="kv"><span>Réseau</span><span>${c.net}</span></div><div class="kv"><span>Frais estimés</span><span>${k.feeTxt}</span></div></div>`;
+    if (st === 'done') body += `<div class="col" style="align-items:center;gap:10px;padding:18px 0 6px;text-align:center"><span class="pop" style="color:var(--up)">${svg(I.check, 72, 1.8)}</span><b class="num" style="font-size:20px">Simulation terminée</b>
+      <span style="font-size:14px;color:#A8A8C0;max-width:300px">${sh === 'send' ? `Envoi fictif de ${esc(S.amt)} ${c.s} sur ${c.net}.` : `${sh === 'buy' ? 'Achat fictif de ' : 'Vente fictive de '}${k.tqTxt} pour ${eur(k.e)}.`}</span>
+      <span style="font-size:12px;color:var(--warn);max-width:300px">Aucune transaction n'a été créée ni diffusée. Aucun solde n'a changé.</span></div>`;
+    return `<div class="overlay"><button data-act="close" aria-label="Fermer" style="position:absolute;inset:0;border:0;background:none;cursor:default"></button>
+      <div class="sheet" role="dialog" aria-modal="true" aria-label="${title}"><span aria-hidden="true" style="align-self:center;width:40px;height:5px;border-radius:3px;background:#2C2C44"></span>
+        <div class="row" style="justify-content:space-between"><h2 style="font-size:20px">${title}</h2><div class="row" style="gap:8px"><span class="badge">SIMULATION</span><button data-act="close" aria-label="Fermer" class="iconbtn" style="width:36px;height:36px;border-radius:12px">${svg(I.close, 16)}</button></div></div>
+        ${body}<button data-act="primary" class="cta grad press">${label}</button></div></div>`;
+  }
+
+  // ---------- Rendu ----------
+  const TABS = [['home', 'Accueil', I.home], ['market', 'Marché', I.market], ['activity', 'Activité', I.act], ['wallet', 'Portefeuille', I.wallet], ['profile', 'Profil', I.user]];
+  function render() {
+    const scr = $('.scroll'), top = scr && !S.anim ? scr.scrollTop : 0;
+    const focus = document.activeElement && document.activeElement.id;
+    let html;
+    if (S.screen === 'lock') html = lock();
+    else html = { home, market, activity, wallet, profile }[S.tab]() +
+      `<nav aria-label="Navigation principale">${TABS.map(([k, l, ic]) => `<button data-act="tab" data-arg="${k}" class="${S.tab === k ? 'on' : ''}" ${S.tab === k ? 'aria-current="page"' : ''}>${svg(ic, 24, 1.8)}${l}</button>`).join('')}</nav>` +
+      (S.sheet ? sheet() : '') + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '');
+    $('#phone').innerHTML = html;
+    const ns = $('.scroll'); if (ns) ns.scrollTop = top;
+    if (focus) { const el = document.getElementById(focus); if (el) { el.focus(); if (el.setSelectionRange && el.type !== 'search') { const n = el.value.length; el.setSelectionRange(n, n); } } }
+    if (S.screen === 'app' && S.tab === 'home') bindChart();
+    S.anim = false;
+  }
+  function bindChart() {
+    const box = $('#chart'); if (!box) return;
+    const { vals, ch, R } = home.ctx, n = vals.length, line = $('#scrubLine'), dot = $('#dot'), lab = $('#chLabel'), val = $('#chValue');
+    const move = (e) => {
+      const r = box.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.round((e.clientX - r.left) / r.width * (n - 1))));
+      const p = ch.pts[i], left = (p[0] / 342 * 100) + '%';
+      line.hidden = false; line.style.left = left; dot.style.left = left; dot.style.top = p[1].toFixed(1) + 'px';
+      lab.textContent = i === n - 1 ? 'Maintenant' : `Il y a ${Math.max(1, Math.round(R[4] * (1 - i / (n - 1))))} ${R[3]}`;
+      val.textContent = S.hide ? '•••• €' : eur(vals[i]);
+    };
+    const leave = () => { const p = ch.pts[n - 1]; line.hidden = true; dot.style.left = 'calc(100% - 2px)'; dot.style.top = p[1].toFixed(1) + 'px'; lab.textContent = 'Évolution · ' + S.range; val.textContent = S.hide ? '•••• €' : eur(TOTAL); };
+    box.addEventListener('pointermove', move); box.addEventListener('pointerdown', move); box.addEventListener('pointerleave', leave); box.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') leave(); });
+  }
+
+  // ---------- Événements ----------
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const a = b.dataset.act, v = b.dataset.arg;
+    switch (a) {
+      case 'scan': if (S.phase !== 'idle') return; set({ phase: 'scanning' }); clearTimeout(scanT); scanT = setTimeout(() => set({ phase: 'ok' }), 1500); break;
+      case 'enter': set({ screen: 'app', tab: 'home' }, true); break;
+      case 'lock': set({ screen: 'lock', phase: 'idle', sheet: null }, true); break;
+      case 'tab': set({ tab: v, sheet: null }, v !== S.tab); $('.scroll') && ($('.scroll').scrollTop = 0); break;
+      case 'hide': set({ hide: !S.hide }); break;
+      case 'range': set({ range: v }); break;
+      case 'sheet': set({ sheet: v, step: 'form' }); break;
+      case 'trade': { const [s, c] = v.split(':'); set({ sheet: s, step: 'form', coin: c }); break; }
+      case 'close': set({ sheet: null, step: 'form' }); break;
+      case 'coin': set({ coin: v }); break;
+      case 'preset': set({ eurAmt: v }); break;
+      case 'primary':
+        if (S.sheet === 'receive' || S.step === 'done') set({ sheet: null, step: 'form' });
+        else if (S.sheet === 'send' && S.step === 'form') set({ step: 'review' });
+        else set({ step: 'done' });
+        break;
+      case 'copy': copy(v); break;
+      case 'toast': toast(v); break;
+      case 'mf': set({ mf: v }); break;
+      case 'mOpen': set({ mOpen: S.mOpen === v ? null : v }); break;
+      case 'af': set({ af: v }); break;
+      case 'aOpen': set({ aOpen: S.aOpen === v ? null : v }); break;
+      case 'nSel': set({ nSel: S.nSel === v ? null : v }); break;
+      case 'net': set({ off: Object.assign({}, S.off, { [v]: !S.off[v] }) }); break;
+      case 'sw': set({ [v]: !S[v] }); break;
+    }
+  });
+  document.addEventListener('input', (e) => {
+    const id = e.target.id; if (!['to', 'amt', 'eurAmt', 'q'].includes(id)) return;
+    S[id] = e.target.value;
+    if (id === 'q') { render(); return; }
+    const k = sheetCalc();
+    if (id === 'amt' && $('#amtEur')) $('#amtEur').textContent = k.amtEur;
+    if (id === 'eurAmt') { $('#tq').textContent = k.tqTxt; $('#tf').textContent = k.tfTxt; }
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.sheet) set({ sheet: null, step: 'form' }); });
+  render();
+})();
+</script>
+</body>
+</html>
