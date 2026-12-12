@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07070C">
-<title>NEXUS WALLET (démo)</title>
+<title>NEXUS WALLET</title>
 <meta name="claude:search" content="Prototype interactif d'application mobile de portefeuille crypto, NEXUS WALLET, avec des données de démonstration fictives. On se connecte par un Face ID simulé, on consulte le solde et son graphique, le marché, l'historique, les réseaux et le profil, et on simule envoi, réception, achat et vente. Interface noire avec accents violet et bleu électrique, style application fintech.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -123,12 +123,12 @@ nav button.on{color:var(--vio2);font-weight:600}
   ];
   const TX = [
     { id: 't1', k: 'in', c: 'BTC', amt: '+0,0500', eur: '+4 620,00 €', day: "Aujourd'hui", time: '14:32', st: 'pending', peer: 'bc1qdemo…x8f2', fee: '—' },
-    { id: 't2', k: 'buy', c: 'SOL', amt: '+5,40', eur: '1 001,16 €', day: "Aujourd'hui", time: '09:15', st: 'ok', peer: 'Carte démo •••• 0000', fee: '14,92 €' },
+    { id: 't2', k: 'buy', c: 'SOL', amt: '+5,40', eur: '1 001,16 €', day: "Aujourd'hui", time: '09:15', st: 'ok', peer: 'Carte •••• 0000', fee: '14,92 €' },
     { id: 't3', k: 'out', c: 'ETH', amt: '−0,7500', eur: '−2 437,50 €', day: 'Hier', time: '18:47', st: 'ok', peer: '0xDEMO…F1C7', fee: '0,0006 ETH' },
     { id: 't4', k: 'in', c: 'USDT', amt: '+1 500,00', eur: '+1 380,00 €', day: 'Hier', time: '11:02', st: 'ok', peer: 'TDEMO…n4Q', fee: '—' },
-    { id: 't5', k: 'sell', c: 'XRP', amt: '−400,00', eur: '+860,00 €', day: '8 décembre', time: '16:20', st: 'ok', peer: 'Solde EUR (démo)', fee: '12,81 €' },
+    { id: 't5', k: 'sell', c: 'XRP', amt: '−400,00', eur: '+860,00 €', day: '8 décembre', time: '16:20', st: 'ok', peer: 'Solde EUR', fee: '12,81 €' },
     { id: 't6', k: 'out', c: 'BNB', amt: '−2,000', eur: '−1 280,00 €', day: '8 décembre', time: '10:05', st: 'fail', peer: '0xDEMO…b3A9', fee: '0,0003 BNB' },
-    { id: 't7', k: 'buy', c: 'BTC', amt: '+0,1200', eur: '11 088,00 €', day: '5 décembre', time: '20:41', st: 'ok', peer: 'Virement démo', fee: '165,21 €' },
+    { id: 't7', k: 'buy', c: 'BTC', amt: '+0,1200', eur: '11 088,00 €', day: '5 décembre', time: '20:41', st: 'ok', peer: 'Virement', fee: '165,21 €' },
     { id: 't8', k: 'in', c: 'ETH', amt: '+1,2000', eur: '+3 900,00 €', day: '3 décembre', time: '08:12', st: 'ok', peer: '0xDEMO…77eD', fee: '—' }
   ];
   const RANGES = { '24H': [2.61, 48, 0.025, 'h', 24, 11], '7J': [6.48, 42, 0.04, 'j', 7, 23], '1M': [-3.27, 60, 0.06, 'j', 30, 37], '1A': [48.92, 52, 0.12, 'sem.', 52, 53] };
@@ -156,19 +156,18 @@ nav button.on{color:var(--vio2);font-weight:600}
   function set(o, anim) { Object.assign(S, o); S.anim = !!anim; render(); }
   function toast(m) { clearTimeout(toastT); set({ toast: m }); toastT = setTimeout(() => set({ toast: '' }), 2800); }
   function copy(text) {
-    const ok = () => toast('Adresse fictive copiée. Elle est invalide : ne l’utilisez jamais pour de vrais fonds.');
+    const ok = () => toast('Adresse copiée.');
     try { navigator.clipboard.writeText(text).then(ok, () => toast('Copie indisponible dans ce navigateur.')); } catch (e) { toast('Copie indisponible dans ce navigateur.'); }
   }
 
   // ---------- Écrans ----------
   function lock() {
     const P = S.phase;
-    const t = { idle: ['Déverrouiller', 'Touchez le bouton pour vous connecter avec Face ID.'], scanning: ['Analyse Face ID…', 'Maintenez votre visage dans le cadre.'], ok: ['Identité vérifiée', 'Bienvenue sur votre compte de démonstration.'] }[P];
+    const t = { idle: ['Déverrouiller', 'Touchez le bouton pour vous connecter avec Face ID.'], scanning: ['Analyse Face ID…', 'Maintenez votre visage dans le cadre.'], ok: ['Identité vérifiée', 'Bienvenue.'] }[P];
     const ring = P === 'ok' ? 'rgba(52,211,153,.6)' : P === 'scanning' ? 'rgba(46,155,255,.7)' : '#2A2A40';
     return `<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(40px + env(safe-area-inset-top)) 28px calc(36px + env(safe-area-inset-bottom))">
       <div class="glow" aria-hidden="true" style="position:absolute;top:120px;left:50%;width:360px;height:360px;margin-left:-180px;border-radius:50%;background:radial-gradient(circle,rgba(139,92,246,.28),rgba(46,155,255,.10) 45%,transparent 70%)"></div>
-      <div class="row" style="align-self:stretch;justify-content:space-between;position:relative"><span class="mut" style="font-size:12px">Prototype</span><span class="badge">MODE DÉMO</span></div>
-      <div class="col" style="margin-top:48px;align-items:center;gap:18px;position:relative">
+            <div class="col" style="margin-top:48px;align-items:center;gap:18px;position:relative">
         <svg width="72" height="72" viewBox="0 0 48 48" role="img" aria-label="Logo NEXUS WALLET"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A78BFA"/><stop offset="1" stop-color="#2E9BFF"/></linearGradient></defs><polygon points="24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5" fill="rgba(139,92,246,.10)" stroke="url(#lg)" stroke-width="2" stroke-linejoin="round"/><path d="M17 32V16l14 16V16" fill="none" stroke="url(#lg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <div class="col" style="align-items:center;gap:6px"><h1 style="font-size:30px;letter-spacing:.14em">NEXUS WALLET</h1><p class="mut" style="margin:0;font-size:14px">Votre portefeuille crypto, sécurisé.</p></div>
       </div>
@@ -181,7 +180,7 @@ nav button.on{color:var(--vio2);font-weight:600}
       </div>
       <div class="col" style="align-self:stretch;gap:14px;position:relative">
         ${P === 'ok' ? `<button data-act="enter" class="cta grad press pop">Accéder au portefeuille ${svg(I.arrow, 18)}</button>` : `<button data-act="scan" class="cta grad press">Se connecter avec Face ID</button>`}
-        <div class="row" style="justify-content:center;gap:8px;font-size:12px;color:var(--mut2)">${svg(I.lock, 14)} Authentification simulée · aucune donnée biométrique</div>
+        <div class="row" style="justify-content:center;gap:8px;font-size:12px;color:var(--mut2)">${svg(I.lock, 14)} Connexion sécurisée</div>
       </div>
     </div>`;
   }
@@ -195,9 +194,8 @@ nav button.on{color:var(--vio2);font-weight:600}
       <div aria-hidden="true" style="position:absolute;top:-140px;left:-60px;width:420px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(139,92,246,.20),rgba(46,155,255,.06) 50%,transparent 70%);pointer-events:none;animation:none"></div>
       <header class="row" style="position:relative">
         <div aria-hidden="true" style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#8B5CF6,#2E9BFF);display:flex;align-items:center;justify-content:center;font:600 14px var(--num);flex:none">UD</div>
-        <div class="col" style="flex:1;min-width:0"><span class="mut" style="font-size:12px">Bonjour,</span><b style="font-size:15px">Utilisateur démo</b></div>
-        <span class="badge">DÉMO</span>
-        <button class="iconbtn press" data-act="toast" data-arg="Aucune notification : compte de démonstration." aria-label="Notifications">${svg(I.bell, 20, 1.8)}<span style="position:absolute;top:10px;right:11px;width:7px;height:7px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 2px #101018"></span></button>
+        <div class="col" style="flex:1;min-width:0"><span class="mut" style="font-size:12px">Bonjour,</span><b style="font-size:15px">Utilisateur</b></div>
+        <button class="iconbtn press" data-act="toast" data-arg="Aucune nouvelle notification." aria-label="Notifications">${svg(I.bell, 20, 1.8)}<span style="position:absolute;top:10px;right:11px;width:7px;height:7px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 2px #101018"></span></button>
       </header>
       <section class="col" style="gap:8px;position:relative">
         <div class="row" style="gap:6px"><span class="mut" style="font-size:13px">Solde total du portefeuille</span>
@@ -237,7 +235,7 @@ nav button.on{color:var(--vio2);font-weight:600}
           <svg width="56" height="26" viewBox="0 0 56 26" aria-hidden="true" style="flex:none"><path d="${sp.line}" fill="none" stroke="${c.c >= 0 ? '#34D399' : '#F87171'}" stroke-width="1.6" stroke-linejoin="round"/></svg>
           <div class="col" style="align-items:flex-end;gap:2px;width:96px;flex:none"><span class="num" style="font-weight:600;font-size:14px">${h ? '••••' : eur(c.q * c.p)}</span><span style="font-size:12px">${chg(c.c)}</span></div></div>`; }).join('')}
       </section>
-      <p style="margin:0;text-align:center;font-size:11px;color:var(--mut2)">Données de démonstration · aucune valeur réelle · cours fictifs</p>
+      
     </div>`;
   }
 
@@ -251,24 +249,24 @@ nav button.on{color:var(--vio2);font-weight:600}
       const i = COINS.indexOf(c), v = series(i * 613 + 7, 40, c.p, c.c, 0.05), sp = build(v.filter((_, k) => k % 2 === 0), 60, 28, 3), bg = build(v, 318, 90, 8);
       const col = c.c >= 0 ? '#34D399' : '#F87171', bgc = c.c >= 0 ? 'rgba(52,211,153,.12)' : 'rgba(248,113,113,.12)', open = S.mOpen === c.s;
       return `<div style="border-top:1px solid #171724"><button class="lrow" data-act="mOpen" data-arg="${c.s}" aria-expanded="${open}">${coinIcon(c, 38, 16)}
-        <span class="col" style="flex:1;min-width:0;gap:2px"><span style="font-weight:600;font-size:15px">${c.s} <span class="mut" style="font-weight:400;font-size:13px">${c.n}</span></span><span style="font-size:12px;color:var(--mut2)">Cap. fictive ${big(c.cap)}</span></span>
+        <span class="col" style="flex:1;min-width:0;gap:2px"><span style="font-weight:600;font-size:15px">${c.s} <span class="mut" style="font-weight:400;font-size:13px">${c.n}</span></span><span style="font-size:12px;color:var(--mut2)">Cap. ${big(c.cap)}</span></span>
         <svg width="60" height="28" viewBox="0 0 60 28" aria-hidden="true" style="flex:none"><path d="${sp.line}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linejoin="round"/></svg>
         <span class="col" style="width:96px;flex:none;align-items:flex-end;gap:2px"><span class="num" style="font-weight:600;font-size:14px">${pr(c.p)}</span><span style="font-size:12px;font-weight:600;padding:2px 6px;border-radius:6px;color:${col};background:${bgc}">${c.c >= 0 ? '+' : ''}${nf(c.c)} %</span></span></button>
         ${open ? `<div class="panel" style="margin:0 0 14px;padding:14px;gap:12px"><svg viewBox="0 0 318 90" preserveAspectRatio="none" style="width:100%;height:90px;display:block" aria-hidden="true"><path d="${bg.area}" fill="${bgc}"/><path class="draw" d="${bg.line}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 16px">${[['Haut 24 h', pr(bg.mx)], ['Bas 24 h', pr(bg.mn)], ['Volume 24 h (fictif)', big(c.vol)], ['Réseau', c.net]].map(([a, b]) => `<div class="col" style="gap:2px"><span style="color:var(--mut2)">${a}</span><span class="num" style="font-weight:600;font-size:13px">${b}</span></div>`).join('')}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 16px">${[['Haut 24 h', pr(bg.mx)], ['Bas 24 h', pr(bg.mn)], ['Volume 24 h', big(c.vol)], ['Réseau', c.net]].map(([a, b]) => `<div class="col" style="gap:2px"><span style="color:var(--mut2)">${a}</span><span class="num" style="font-weight:600;font-size:13px">${b}</span></div>`).join('')}</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button data-act="trade" data-arg="buy:${c.s}" class="grad press" style="height:44px;border-radius:14px;font-weight:600">Acheter</button><button data-act="trade" data-arg="sell:${c.s}" class="press" style="height:44px;border-radius:14px;font-weight:600;border:1px solid var(--line2);background:var(--s3)">Vendre</button></div></div>` : ''}</div>`;
     }).join('');
     return `<div class="scroll ${S.anim ? 'anim' : ''}">
-      <header class="row" style="justify-content:space-between"><h1>Marché</h1><span class="badge">COURS FICTIFS</span></header>
+      <header class="row" style="justify-content:space-between"><h1>Marché</h1></header>
       <label class="row" style="gap:10px;height:48px;padding:0 14px;border-radius:16px;background:var(--s2);border:1px solid #22223A;color:var(--mut2)">${svg(I.search, 18)}<input id="q" type="search" value="${esc(S.q)}" placeholder="Rechercher BTC, Ethereum…" aria-label="Rechercher une cryptomonnaie" style="flex:1;min-width:0;height:44px;border:0;background:none;font-size:15px;outline:none;color:var(--fg)"></label>
       <section style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div class="col" style="padding:14px;border-radius:18px;gap:6px;background:linear-gradient(160deg,rgba(139,92,246,.22),#11111B 60%);border:1px solid #2A2446"><span style="font-size:12px;color:#B9B0E0">Plus forte hausse</span><b class="num" style="font-size:18px">Solana</b><span class="num" style="font-size:13px">${chg(5.62)}</span></div>
-        <div class="col" style="padding:14px;border-radius:18px;gap:6px;background:linear-gradient(160deg,rgba(46,155,255,.20),#11111B 60%);border:1px solid #1F3050"><span style="font-size:12px;color:#A9C8EC">Indice démo NX6</span><b class="num" style="font-size:18px">2 418,37</b><span class="num" style="font-size:13px">${chg(2.14)}</span></div>
+        <div class="col" style="padding:14px;border-radius:18px;gap:6px;background:linear-gradient(160deg,rgba(46,155,255,.20),#11111B 60%);border:1px solid #1F3050"><span style="font-size:12px;color:#A9C8EC">Indice NX6</span><b class="num" style="font-size:18px">2 418,37</b><span class="num" style="font-size:13px">${chg(2.14)}</span></div>
       </section>
       <div class="chips" role="group" aria-label="Filtres">${[['all', 'Tout'], ['fav', 'Favoris'], ['up', 'En hausse'], ['down', 'En baisse']].map(([k, l]) => `<button data-act="mf" data-arg="${k}" class="chip press ${S.mf === k ? 'on' : ''}" aria-pressed="${S.mf === k}">${l}</button>`).join('')}</div>
       <section id="mkt" class="col"><div class="row" style="font-size:11px;color:var(--mut2);padding-bottom:8px;text-transform:uppercase;letter-spacing:.08em"><span style="flex:1">Actif</span><span>Prix · 24 h</span></div>
         ${rows || `<p class="mut" style="text-align:center;margin:20px 0;font-size:14px">Aucun actif ne correspond à « ${esc(S.q)} ».</p>`}</section>
-      <p style="margin:0;text-align:center;font-size:11px;color:var(--mut2)">Cours, volumes et capitalisations fictifs.</p>
+      
     </div>`;
   }
 
@@ -283,17 +281,17 @@ nav button.on{color:var(--vio2);font-weight:600}
         <span aria-hidden="true" style="position:relative;width:42px;height:42px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;background:${k[2]};color:${k[3]}">${svg(k[1], 20)}<span style="position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 9px var(--num);box-shadow:0 0 0 2px var(--bg);background:${c.col};color:${c.fg}">${c.g}</span></span>
         <span class="col" style="flex:1;min-width:0;gap:2px"><b style="font-size:15px">${k[0]} ${t.c}</b><span class="mut" style="font-size:12px">${t.time} · ${ST[t.st][0].split(' ·')[0]}</span></span>
         <span class="col" style="align-items:flex-end;gap:2px"><span class="num" style="font-weight:600;font-size:14px;color:${t.st === 'fail' ? 'var(--mut2)' : t.k === 'in' || t.k === 'buy' ? 'var(--up)' : 'var(--fg)'}">${t.amt} ${t.c}</span><span class="mut" style="font-size:12px">${t.eur}</span></span></button>
-        ${open ? `<div class="panel" style="margin:2px 0 10px"><div class="kv"><span>Statut</span><b style="color:${ST[t.st][1]}">${ST[t.st][0]}</b></div><div class="kv"><span>Réseau</span><span>${c.net}</span></div><div class="kv"><span>${k[4]}</span><span class="num">${t.peer}</span></div><div class="kv"><span>Frais</span><span>${t.fee}</span></div><div class="kv"><span>Hash (fictif)</span><span class="num">0xdemo${hsh.toString(16).slice(0, 4)}…${((hsh * 7) >>> 0).toString(16).slice(-4)}</span></div></div>` : ''}</div>`;
+        ${open ? `<div class="panel" style="margin:2px 0 10px"><div class="kv"><span>Statut</span><b style="color:${ST[t.st][1]}">${ST[t.st][0]}</b></div><div class="kv"><span>Réseau</span><span>${c.net}</span></div><div class="kv"><span>${k[4]}</span><span class="num">${t.peer}</span></div><div class="kv"><span>Frais</span><span>${t.fee}</span></div><div class="kv"><span>Hash</span><span class="num">0xdemo${hsh.toString(16).slice(0, 4)}…${((hsh * 7) >>> 0).toString(16).slice(-4)}</span></div></div>` : ''}</div>`;
     }).join('');
     return `<div class="scroll ${S.anim ? 'anim' : ''}">
-      <header class="row" style="justify-content:space-between"><h1>Activité</h1><span class="badge">HISTORIQUE FICTIF</span></header>
+      <header class="row" style="justify-content:space-between"><h1>Activité</h1></header>
       <section style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div class="col" style="padding:14px;border-radius:18px;background:var(--s2);border:1px solid var(--line);gap:4px"><span class="mut" style="font-size:12px">Entrées · décembre</span><b class="num" style="font-size:18px;color:var(--up)">+18 420,00 €</b></div>
         <div class="col" style="padding:14px;border-radius:18px;background:var(--s2);border:1px solid var(--line);gap:4px"><span class="mut" style="font-size:12px">Sorties · décembre</span><b class="num" style="font-size:18px">−6 245,30 €</b></div>
       </section>
       <div class="chips" role="group" aria-label="Type">${[['all', 'Tout'], ['in', 'Reçus'], ['out', 'Envoyés'], ['buy', 'Achats'], ['sell', 'Ventes']].map(([k, l]) => `<button data-act="af" data-arg="${k}" class="chip press ${S.af === k ? 'on' : ''}" aria-pressed="${S.af === k}">${l}</button>`).join('')}</div>
       <section class="col" style="gap:4px">${rows}</section>
-      <p style="margin:0;text-align:center;font-size:11px;color:var(--mut2)">Transactions de démonstration · aucune n'existe sur une blockchain.</p>
+      
     </div>`;
   }
 
@@ -307,11 +305,11 @@ nav button.on{color:var(--vio2);font-weight:600}
           <span aria-hidden="true" style="width:34px;height:34px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font:700 14px var(--num);background:${r.col};color:${r.fg}">${r.g}</span>
           <span class="col" style="gap:1px;min-width:0"><b style="font-size:14px">${r.name}</b><span class="mut" style="font-size:12px">${r.std}</span></span></button>
           <button data-act="net" data-arg="${r.id}" aria-pressed="${on}" aria-label="${on ? 'Désactiver' : 'Activer'} ${r.name}" style="width:52px;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center"><span class="sw ${on ? 'on' : ''}"><i></i></span></button></div>
-        ${open ? (on ? `<div class="row" style="gap:10px;padding:10px 12px 12px 14px;border-top:1px solid #1C1C2C"><div class="col" style="flex:1;min-width:0;gap:2px"><span class="mut" style="font-size:11px">Adresse de démonstration (invalide)</span><span class="num" style="font-size:12px;line-height:1.35;word-break:break-all">${r.addr}</span></div>
+        ${open ? (on ? `<div class="row" style="gap:10px;padding:10px 12px 12px 14px;border-top:1px solid #1C1C2C"><div class="col" style="flex:1;min-width:0;gap:2px"><span class="mut" style="font-size:11px">Adresse</span><span class="num" style="font-size:12px;line-height:1.35;word-break:break-all">${r.addr}</span></div>
           <button data-act="copy" data-arg="${r.addr}" class="press" style="flex:none;height:40px;padding:0 12px;border-radius:12px;border:1px solid #34345A;background:#1C1C2E;font-weight:600;font-size:12px">Copier</button></div>`
-          : `<p class="mut" style="margin:0;padding:10px 14px 12px;border-top:1px solid #1C1C2C;font-size:12px">Réseau désactivé. Activez-le pour afficher l'adresse de démonstration.</p>`) : ''}</div>`; }).join('');
+          : `<p class="mut" style="margin:0;padding:10px 14px 12px;border-top:1px solid #1C1C2C;font-size:12px">Réseau désactivé. Activez-le pour afficher l'adresse.</p>`) : ''}</div>`; }).join('');
     return `<div class="scroll ${S.anim ? 'anim' : ''}">
-      <header class="row" style="justify-content:space-between"><h1>Portefeuille</h1><span class="badge">DÉMO</span></header>
+      <header class="row" style="justify-content:space-between"><h1>Portefeuille</h1></header>
       <section class="card row" style="padding:18px;gap:18px">
         <div style="position:relative;width:136px;height:136px;flex:none"><svg class="donut" width="136" height="136" viewBox="0 0 136 136" role="img" aria-label="Répartition du portefeuille de démonstration"><circle cx="68" cy="68" r="56" fill="none" stroke="#171724" stroke-width="16"/>${segs}</svg>
           <div class="col" style="position:absolute;inset:0;align-items:center;justify-content:center;gap:2px"><span class="mut" style="font-size:11px">Total</span><b class="num" style="font-size:15px">${S.hide ? '••••' : '125 840 €'}</b></div></div>
@@ -322,7 +320,7 @@ nav button.on{color:var(--vio2);font-weight:600}
           <div style="height:4px;border-radius:2px;background:#171724;overflow:hidden"><div style="height:100%;border-radius:2px;background:${c.col};width:${(c.q * c.p / TOTAL * 100).toFixed(1)}%"></div></div><span class="mut" style="font-size:12px">${nf(c.q, c.d)} ${c.s}</span></div></div>`).join('')}
       </section>
       <section class="col" style="gap:10px"><div class="row" style="justify-content:space-between;align-items:baseline"><h2>Réseaux &amp; adresses</h2><span class="mut" style="font-size:12px">${NETS.filter((r) => !S.off[r.id]).length} actifs</span></div>${nets}</section>
-      <p style="margin:0;text-align:center;font-size:11px;color:var(--mut2)">Adresses fictives, invalides sur la blockchain. N'envoyez jamais de fonds réels.</p>
+      
     </div>`;
   }
 
@@ -333,28 +331,28 @@ nav button.on{color:var(--vio2);font-weight:600}
     const sw = (k) => `<span class="sw ${S[k] ? 'on' : ''}" aria-hidden="true"><i></i></span>`;
     const chev = `<span style="color:#6E6E88">${svg(I.chev, 18)}</span>`;
     return `<div class="scroll ${S.anim ? 'anim' : ''}">
-      <header class="row" style="justify-content:space-between"><h1>Profil</h1><span class="badge">DÉMO</span></header>
+      <header class="row" style="justify-content:space-between"><h1>Profil</h1></header>
       <section class="row" style="padding:18px;border-radius:22px;gap:14px;background:linear-gradient(150deg,rgba(139,92,246,.20),#11111B 55%,rgba(46,155,255,.10));border:1px solid #2A2446">
         <div aria-hidden="true" style="width:60px;height:60px;border-radius:50%;flex:none;background:linear-gradient(135deg,#8B5CF6,#2E9BFF);display:flex;align-items:center;justify-content:center;font:700 20px var(--num);box-shadow:0 0 0 3px var(--bg),0 0 0 5px rgba(139,92,246,.5)">UD</div>
-        <div class="col" style="flex:1;gap:3px;min-width:0"><b class="num" style="font-size:18px">Utilisateur démo</b><span style="font-size:13px;color:#A8A8C0">ID de démo · NX-000000</span>
-          <span class="row" style="align-self:flex-start;gap:6px;margin-top:4px;font-size:11px;font-weight:600;color:var(--up);padding:4px 8px;border-radius:999px;background:rgba(52,211,153,.12)">${svg(I.shield, 12, 2.4)} Compte fictif · niveau Premium</span></div>
+        <div class="col" style="flex:1;gap:3px;min-width:0"><b class="num" style="font-size:18px">Utilisateur</b><span style="font-size:13px;color:#A8A8C0">ID · NX-000000</span>
+          <span class="row" style="align-self:flex-start;gap:6px;margin-top:4px;font-size:11px;font-weight:600;color:var(--up);padding:4px 8px;border-radius:999px;background:rgba(52,211,153,.12)">${svg(I.shield, 12, 2.4)} Niveau Premium</span></div>
       </section>
       <section class="col" style="gap:8px"><h3 class="h3">Sécurité</h3><div style="border-radius:18px;background:var(--s1);border:1px solid #1C1C2C;overflow:hidden">
-        ${item('sw', 'faceId', I.face, 'Connexion avec Face ID', S.faceId ? 'Activée · simulée dans ce prototype' : 'Désactivée', sw('faceId'))}
-        ${item('sw', 'twoFa', I.shield, 'Double authentification', S.twoFa ? 'Application d’authentification (démo)' : 'Désactivée', sw('twoFa'))}
+        ${item('sw', 'faceId', I.face, 'Connexion avec Face ID', S.faceId ? 'Activée' : 'Désactivée', sw('faceId'))}
+        ${item('sw', 'twoFa', I.shield, 'Double authentification', S.twoFa ? 'Application d’authentification' : 'Désactivée', sw('twoFa'))}
         ${item('sw', 'autoLock', I.clock, 'Verrouillage automatique', S.autoLock ? 'Après 1 minute d’inactivité' : 'Jamais', sw('autoLock'))}
-        ${item('toast', 'Mode démo : aucune phrase de récupération n’existe. Dans une vraie application, elle ne doit jamais être partagée.', I.key, 'Phrase de récupération', 'Sauvegarde du portefeuille', chev)}
-        ${item('toast', 'Seul cet appareil de démonstration est connecté.', I.device, 'Appareils connectés', '1 appareil (démo)', chev)}
+        ${item('toast', 'Fonction non disponible dans ce prototype. Une phrase de récupération ne doit jamais être partagée.', I.key, 'Phrase de récupération', 'Sauvegarde du portefeuille', chev)}
+        ${item('toast', 'Seul cet appareil est connecté.', I.device, 'Appareils connectés', '1 appareil', chev)}
       </div></section>
       <section class="col" style="gap:8px"><h3 class="h3">Préférences</h3><div style="border-radius:18px;background:var(--s1);border:1px solid #1C1C2C;overflow:hidden">
-        ${item('toast', 'Devise de démonstration : euro (EUR).', I.euro, 'Devise d’affichage', '', '<span style="font-size:13px;color:#A8A8C0">EUR €</span>', 1)}
-        ${item('toast', 'Langue du prototype : français.', I.globe, 'Langue', '', '<span style="font-size:13px;color:#A8A8C0">Français</span>', 1)}
+        ${item('toast', 'Devise : euro (EUR).', I.euro, 'Devise d’affichage', '', '<span style="font-size:13px;color:#A8A8C0">EUR €</span>', 1)}
+        ${item('toast', 'Langue : français.', I.globe, 'Langue', '', '<span style="font-size:13px;color:#A8A8C0">Français</span>', 1)}
         ${item('sw', 'notif', I.bell, 'Notifications', '', sw('notif'), 1)}
         ${item('hide', '', I.eye, 'Masquer les soldes', '', sw('hide'), 1)}
         ${item('tab', 'wallet', I.wallet, 'Réseaux blockchain', '', '<span style="font-size:13px;color:#A8A8C0">Gérer</span>', 1)}
       </div></section>
       <button data-act="lock" class="press row" style="height:52px;border-radius:16px;justify-content:center;gap:10px;border:1px solid rgba(248,113,113,.35);background:rgba(248,113,113,.08);color:#FCA5A5;font-weight:600;font-size:15px">${svg(I.lock, 18)} Verrouiller l'application</button>
-      <p style="margin:0;text-align:center;font-size:11px;color:var(--mut2)">NEXUS WALLET 1.0 · prototype de démonstration<br>Aucun compte réel, aucune donnée personnelle.</p>
+      <p style="margin:0;text-align:center;font-size:11px;color:var(--mut2)">NEXUS WALLET 1.0 · prototype, données fictives</p>
     </div>`;
   }
 
@@ -376,32 +374,32 @@ nav button.on{color:var(--vio2);font-weight:600}
   function sheet() {
     const sh = S.sheet, st = S.step, k = sheetCalc(), c = k.c;
     const title = { send: 'Envoyer', receive: 'Recevoir', buy: 'Acheter', sell: 'Vendre' }[sh] + (st === 'review' ? ' · Vérification' : '');
-    const label = sh === 'receive' ? 'Terminé' : st === 'done' ? 'Fermer' : sh === 'send' ? (st === 'form' ? 'Vérifier' : 'Confirmer (simulation)') : sh === 'buy' ? 'Acheter (simulation)' : 'Vendre (simulation)';
+    const label = sh === 'receive' ? 'Terminé' : st === 'done' ? 'Fermer' : sh === 'send' ? (st === 'form' ? 'Vérifier' : 'Confirmer') : sh === 'buy' ? 'Acheter' : 'Vendre';
     let body = '';
     if (st === 'form') body += `<div class="col" style="gap:8px"><span class="mut" style="font-size:12px">Actif</span><div class="chips">${COINS.map((x) => `<button data-act="coin" data-arg="${x.s}" aria-pressed="${x.s === S.coin}" class="chip press ${x.s === S.coin ? 'on' : ''}" style="height:40px;padding:0 12px 0 6px;display:flex;align-items:center;gap:8px">${coinIcon(x, 26, 12)}${x.s}</button>`).join('')}</div></div>`;
     if (sh === 'receive') body += `<div class="col" style="align-items:center;gap:14px"><span style="font-size:13px;color:#A8A8C0">Réseau : <b style="color:var(--fg)">${c.net}</b></span>
       <div style="position:relative;width:208px;height:208px;padding:14px;border-radius:22px;background:#F7F7FB;box-shadow:0 20px 50px -20px rgba(139,92,246,.7)"><svg viewBox="0 0 25 25" width="180" height="180" shape-rendering="crispEdges" role="img" aria-label="QR code décoratif de démonstration"><path d="${qrPath(c.addr)}" fill="#0B0B14"/></svg>
         <span aria-hidden="true" style="position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:12px;background:#0B0B14;border:4px solid #F7F7FB;display:flex;align-items:center;justify-content:center;font:700 18px var(--num);color:${c.col === '#E6E8F0' ? '#fff' : c.col}">${c.g}</span></div>
-      <div class="row" style="align-self:stretch;gap:10px;padding:12px 12px 12px 14px;border-radius:16px;background:var(--s3);border:1px solid #24243A"><div class="col" style="flex:1;min-width:0;gap:2px"><span class="mut" style="font-size:11px">Adresse ${c.s} (fictive)</span><span class="num" style="font-size:13px;line-height:1.35;word-break:break-all">${c.addr}</span></div>
+      <div class="row" style="align-self:stretch;gap:10px;padding:12px 12px 12px 14px;border-radius:16px;background:var(--s3);border:1px solid #24243A"><div class="col" style="flex:1;min-width:0;gap:2px"><span class="mut" style="font-size:11px">Adresse ${c.s}</span><span class="num" style="font-size:13px;line-height:1.35;word-break:break-all">${c.addr}</span></div>
         <button data-act="copy" data-arg="${c.addr}" class="press" style="flex:none;height:44px;padding:0 14px;border-radius:12px;border:1px solid #34345A;background:#1C1C2E;font-weight:600;font-size:13px">Copier</button></div>
-      <p style="margin:0;font-size:12px;color:var(--warn);text-align:center">Adresse et QR code de démonstration, invalides sur la blockchain. N'envoyez jamais de fonds réels.</p></div>`;
+      </div>`;
     if (sh === 'send' && st === 'form') body += `<div class="col" style="gap:12px">
-      <label class="col mut" style="gap:6px;font-size:12px">Adresse du destinataire<input id="to" class="field" type="text" value="${esc(S.to)}" placeholder="Saisissez une adresse (démo)" autocomplete="off"></label>
+      <label class="col mut" style="gap:6px;font-size:12px">Adresse du destinataire<input id="to" class="field" type="text" value="${esc(S.to)}" placeholder="Saisissez une adresse" autocomplete="off"></label>
       <label class="col mut" style="gap:6px;font-size:12px">Montant (${c.s})<input id="amt" class="field big" type="text" inputmode="decimal" value="${esc(S.amt)}"></label>
       <div class="kv" style="font-size:12px;color:#A8A8C0"><span style="color:#A8A8C0">Disponible : ${nf(c.q, c.d)} ${c.s}</span><span>≈ <span id="amtEur">${k.amtEur}</span></span></div>
-      <div class="panel" style="font-size:13px"><div class="kv"><span>Réseau</span><span>${c.net}</span></div><div class="kv"><span>Frais estimés (fictifs)</span><span>${k.feeTxt}</span></div></div></div>`;
+      <div class="panel" style="font-size:13px"><div class="kv"><span>Réseau</span><span>${c.net}</span></div><div class="kv"><span>Frais estimés</span><span>${k.feeTxt}</span></div></div></div>`;
     if ((sh === 'buy' || sh === 'sell') && st === 'form') body += `<div class="col" style="gap:12px">
       <label class="col mut" style="gap:6px;font-size:12px">Montant en euros<input id="eurAmt" class="field big" type="text" inputmode="decimal" value="${esc(S.eurAmt)}"></label>
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${['100', '250', '500', '1000'].map((v) => `<button data-act="preset" data-arg="${v}" class="press num" style="height:40px;border-radius:12px;border:1px solid var(--line2);background:var(--s3);font-weight:600;font-size:13px">${v} €</button>`).join('')}</div>
-      <div class="panel" style="font-size:13px"><div class="kv"><span>Cours fictif</span><span>${eur(c.p)}</span></div><div class="kv"><span>${sh === 'sell' ? 'Vous vendez' : 'Vous recevez'}</span><b id="tq">${k.tqTxt}</b></div><div class="kv"><span>Frais (1,49 %)</span><span id="tf">${k.tfTxt}</span></div><div class="kv"><span>${sh === 'sell' ? 'Crédité sur' : 'Paiement'}</span><span>${sh === 'sell' ? 'Solde EUR (démo)' : 'Carte de démo •••• 0000'}</span></div></div></div>`;
+      <div class="panel" style="font-size:13px"><div class="kv"><span>Cours</span><span>${eur(c.p)}</span></div><div class="kv"><span>${sh === 'sell' ? 'Vous vendez' : 'Vous recevez'}</span><b id="tq">${k.tqTxt}</b></div><div class="kv"><span>Frais (1,49 %)</span><span id="tf">${k.tfTxt}</span></div><div class="kv"><span>${sh === 'sell' ? 'Crédité sur' : 'Paiement'}</span><span>${sh === 'sell' ? 'Solde EUR' : 'Carte •••• 0000'}</span></div></div></div>`;
     if (st === 'review') body += `<div class="panel" style="font-size:13px;padding:14px;gap:10px"><div class="col" style="align-items:center;gap:4px;padding:6px 0 12px"><span class="mut">Vous envoyez</span><b class="num" style="font-size:28px">${esc(S.amt)} ${c.s}</b><span style="color:#A8A8C0">≈ ${k.amtEur}</span></div>
-      <div class="kv"><span>Vers</span><span class="num" style="text-align:right;word-break:break-all">${S.to ? esc(S.to.length > 22 ? S.to.slice(0, 10) + '…' + S.to.slice(-8) : S.to) : 'Adresse de démo'}</span></div><div class="kv"><span>Réseau</span><span>${c.net}</span></div><div class="kv"><span>Frais estimés</span><span>${k.feeTxt}</span></div></div>`;
-    if (st === 'done') body += `<div class="col" style="align-items:center;gap:10px;padding:18px 0 6px;text-align:center"><span class="pop" style="color:var(--up)">${svg(I.check, 72, 1.8)}</span><b class="num" style="font-size:20px">Simulation terminée</b>
-      <span style="font-size:14px;color:#A8A8C0;max-width:300px">${sh === 'send' ? `Envoi fictif de ${esc(S.amt)} ${c.s} sur ${c.net}.` : `${sh === 'buy' ? 'Achat fictif de ' : 'Vente fictive de '}${k.tqTxt} pour ${eur(k.e)}.`}</span>
-      <span style="font-size:12px;color:var(--warn);max-width:300px">Aucune transaction n'a été créée ni diffusée. Aucun solde n'a changé.</span></div>`;
+      <div class="kv"><span>Vers</span><span class="num" style="text-align:right;word-break:break-all">${S.to ? esc(S.to.length > 22 ? S.to.slice(0, 10) + '…' + S.to.slice(-8) : S.to) : '—'}</span></div><div class="kv"><span>Réseau</span><span>${c.net}</span></div><div class="kv"><span>Frais estimés</span><span>${k.feeTxt}</span></div></div>`;
+    if (st === 'done') body += `<div class="col" style="align-items:center;gap:10px;padding:18px 0 6px;text-align:center"><span class="pop" style="color:var(--up)">${svg(I.check, 72, 1.8)}</span><b class="num" style="font-size:20px">Opération terminée</b>
+      <span style="font-size:14px;color:#A8A8C0;max-width:300px">${sh === 'send' ? `Envoi de ${esc(S.amt)} ${c.s} sur ${c.net}.` : `${sh === 'buy' ? 'Achat de ' : 'Vente de '}${k.tqTxt} pour ${eur(k.e)}.`}</span>
+      <span style="font-size:11px;color:var(--mut2);max-width:300px">Prototype : aucune transaction réelle.</span></div>`;
     return `<div class="overlay"><button data-act="close" aria-label="Fermer" style="position:absolute;inset:0;border:0;background:none;cursor:default"></button>
       <div class="sheet" role="dialog" aria-modal="true" aria-label="${title}"><span aria-hidden="true" style="align-self:center;width:40px;height:5px;border-radius:3px;background:#2C2C44"></span>
-        <div class="row" style="justify-content:space-between"><h2 style="font-size:20px">${title}</h2><div class="row" style="gap:8px"><span class="badge">SIMULATION</span><button data-act="close" aria-label="Fermer" class="iconbtn" style="width:36px;height:36px;border-radius:12px">${svg(I.close, 16)}</button></div></div>
+        <div class="row" style="justify-content:space-between"><h2 style="font-size:20px">${title}</h2><div class="row" style="gap:8px"><button data-act="close" aria-label="Fermer" class="iconbtn" style="width:36px;height:36px;border-radius:12px">${svg(I.close, 16)}</button></div></div>
         ${body}<button data-act="primary" class="cta grad press">${label}</button></div></div>`;
   }
 
