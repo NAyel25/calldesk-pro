@@ -1,0 +1,28 @@
+ORCHARD — ECOSYSTEM (démo)
+==========================
+
+Ouvrir : double-cliquez sur index.html (Chrome, Edge, Safari ou Firefox).
+Fonctionne hors ligne, sur iPhone, iPad et Mac. Aucune installation.
+
+Comptes de démonstration
+  Client  : demo@orchard.app  / demo1234
+  Admin   : admin@orchard.app / admin1234
+  (ou boutons "Compte démo" sur l'écran de connexion)
+
+À essayer
+  - Appareils : couleurs, configurations, comparateur (jusqu'à 3)
+  - Boutique : panier, favoris, codes promo BIENVENUE (-50 €) et ORCHARD10 (-10 %)
+  - Paiement de démonstration : carte de test 4242 4242 4242 4242, date future, 123
+  - Suivi de livraison en direct : chaque étape avance toutes les 45 secondes
+  - Mon espace : profil, appareils, abonnements, stockage iCloud, cartes, achats,
+    sécurité (double authentification avec code simulé), notifications
+  - Services : lecteur Music, Plans, Photos, Fitness+, App Store, TV+, Assistance (chat)...
+  - Administration : statistiques, utilisateurs, commandes, stocks et prix, envoi de notifications
+  - Mode clair / sombre (icône lune / soleil), recherche (Ctrl+K)
+
+Données : enregistrées dans le navigateur (localStorage).
+"Réinitialiser la démo" dans l'administration remet tout à zéro.
+
+Orchard est une marque indépendante, non affiliée à Apple Inc. Les noms de produits
+et services cités appartiennent à leurs propriétaires. Prix indicatifs. Aucun
+paiement réel n'est effectué et aucun numéro de carte complet n'est conservé.
