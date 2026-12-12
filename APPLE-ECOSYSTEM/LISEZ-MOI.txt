@@ -17,6 +17,7 @@ Comptes de démonstration
   - Mon espace : profil, appareils, abonnements, stockage iCloud, cartes, achats,
     sécurité (double authentification avec code simulé), notifications
   - Services : lecteur Music, Plans, Photos, Fitness+, App Store, TV+, Assistance (chat)...
+  - Photos : iPhone 18 Pro / Pro Max (dossier photos/). Ajoutez les vôtres via Administration > Produits > Photos
   - Administration : statistiques, utilisateurs, commandes, stocks et prix, envoi de notifications
   - Mode clair / sombre (icône lune / soleil), recherche (Ctrl+K)
 

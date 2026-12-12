@@ -131,6 +131,14 @@ h3{font-size:19px;letter-spacing:-.02em;font-weight:600}
 .pcard .art svg{height:165px;width:auto;transition:transform .6s var(--ease)}
 .pcard:hover .art svg{transform:scale(1.06) translateY(-4px)}
 .pcard .fav{position:absolute;top:14px;right:14px;z-index:2}
+.phbox{display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:#f5f5f7;border-radius:clamp(6px,12%,22px);overflow:hidden}
+.phbox img{display:block;width:100%;height:100%;object-fit:contain;transition:transform .6s var(--ease)}
+.pcard .art:has(.phbox){background:none}.pcard .art .phbox{height:200px}.pcard:hover .art .phbox img{transform:scale(1.05)}
+.stage:has(.phbox){padding:0;overflow:hidden;background:#f5f5f7;border:0}.stage .phbox{height:min(540px,80vw);border-radius:0}
+.hero .big .phbox{height:340px;border-radius:24px}.phgrid .phbox{height:110px}
+.phgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.phslot{border:1.5px dashed var(--line);border-radius:14px;padding:10px;text-align:center;font-size:12.5px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.phslot .pv{width:100%;height:110px;display:grid;place-items:center}.phslot .pv img{max-width:100%;max-height:110px;object-fit:contain}
 .price{font-weight:600}.price s{color:var(--muted);font-weight:400;margin-left:6px;font-size:13px}
 .ib.fav svg{width:20px}
 .ib.fav.on svg{fill:var(--bad);stroke:var(--bad)}
@@ -225,7 +233,7 @@ h3{font-size:19px;letter-spacing:-.02em;font-weight:600}
 .chart .b em{font-size:11px;font-style:normal;font-weight:600}
 .auth{max-width:440px;margin:30px auto}
 /* responsive */
-@media (max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr}.hero .big{order:-1}.hero .big svg{max-height:220px}}
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr}.hero .big{order:-1}.hero .big svg{max-height:220px}.hero .big .phbox{height:260px}}
 @media (max-width:900px){
   .app{grid-template-columns:1fr}.side{display:none}
   .top{padding:10px 14px;gap:4px}.top .spacer{display:none}.search{min-width:0}.search input{font-size:16px}
@@ -243,7 +251,7 @@ h3{font-size:19px;letter-spacing:-.02em;font-weight:600}
   .comparebar{left:50%;transform:translateX(-50%);bottom:96px}
   .brandm{display:flex!important}
 }
-@media (max-width:560px){.g4{grid-template-columns:1fr 1fr}.auto{grid-template-columns:1fr 1fr}.pcard .art{height:130px}.pcard .art svg{height:115px}.hide-s{display:none!important}.card{padding:16px}}
+@media (max-width:560px){.g4{grid-template-columns:1fr 1fr}.auto{grid-template-columns:1fr 1fr}.pcard .art{height:130px}.pcard .art svg{height:115px}.pcard .art .phbox{height:140px}.hide-s{display:none!important}.card{padding:16px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -400,6 +408,19 @@ function art(kind, c = "#2b2b2e") {
   return S("");
 }
 
+/* photos fournies par l'utilisateur (remplacent les dessins) */
+function pimg(p, hex) {
+  if (!p) return art("phone", hex);
+  const up = ((state.db && state.db.catalog[p.id]) || {}).photos, c = p.colors.find(x => x[1] === hex), name = c ? c[0] : "";
+  const pick = ph => ph && ((name && ph[name]) || ph._all || (!name && Object.values(ph)[0]));
+  const src = pick(up) || pick(p.photos) || (p.photos && Object.values(p.photos)[0]) || (up && Object.values(up)[0]);
+  if (src && (/^data:image\/(webp|jpeg|png);base64,/.test(src) || /^photos\/[\w-]+\.(webp|png|jpe?g)$/.test(src))) return `<span class="phbox"><img class="pimg" src="${src}" alt="${esc(p.name)}${name ? " " + esc(name) : ""}" loading="lazy" decoding="async"></span>`;
+  return art(p.kind, hex);
+}
+function shrink(file, max = 800) { return new Promise((res, rej) => { const fr = new FileReader(); fr.onerror = rej; fr.onload = () => { const im = new Image(); im.onerror = () => rej(new Error("img"));
+  im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), cv = document.createElement("canvas"); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+    cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); let d = cv.toDataURL("image/webp", .85); if (!d.startsWith("data:image/webp")) d = cv.toDataURL("image/jpeg", .85); res(d); }; im.src = fr.result; }; fr.readAsDataURL(file); }); }
+
 /* ============================== catalogue ============================== */
 const CATS = [["all","Tout"],["iphone","iPhone"],["mac","Mac"],["ipad","iPad"],["watch","Watch"],["audio","AirPods"],["home","TV & Maison"],["vision","Vision"]];
 const C = { black:["Noir","#2b2b2e"], white:["Blanc","#ececea"], silver:["Argent","#d7d8da"], space:["Gris sidéral","#5b5c60"], blue:["Bleu","#7d93b8"], sky:["Bleu ciel","#bcd2e8"], sage:["Sauge","#b3c4ab"], lav:["Lavande","#c7b9e6"], orange:["Orange cosmique","#d9763b"], deep:["Bleu intense","#2f3e5c"], midnight:["Minuit","#2a3039"], star:["Lumière stellaire","#e6dccb"], pink:["Rose","#efc4cf"], green:["Vert","#a9c7a0"], yellow:["Jaune","#ece0a0"], ti:["Titane naturel","#b9b2a6"], titb:["Titane noir","#3b3a3c"], orangeL:["Orange","#f2a35b"], purple:["Mauve","#a8a1c9"] };
@@ -407,9 +428,9 @@ const P = (o) => ({ promo: 0, isNew: false, stock: 40, rating: 4.7, ...o });
 const PRODUCTS = [
   P({id:"iphone", cat:"iphone", kind:"phone", name:"iPhone 17", tag:"L’essentiel, en mieux.", price:969, isNew:true, colors:[C.black,C.white,C.lav,C.sage,C.sky], options:[["256 Go",0],["512 Go",250]],
     specs:{"Écran":"6,3\" · 120 Hz adaptatif","Puce":"Série A, 6 cœurs","Appareil photo":"Double 48 Mpx","Vidéo":"4K Dolby Vision 60 i/s","Autonomie":"Jusqu’à 30 h de vidéo","Poids":"177 g","Connectique":"USB‑C"}}),
-  P({id:"iphone-pro", cat:"iphone", kind:"phonepro", name:"iPhone 17 Pro", tag:"Pro, dans tous les sens.", price:1329, isNew:true, colors:[C.orange,C.deep,C.silver], options:[["256 Go",0],["512 Go",250],["1 To",500]],
+  P({id:"iphone-pro", cat:"iphone", kind:"phonepro", name:"iPhone 18 Pro", tag:"Pro, dans tous les sens.", price:1329, isNew:true, photos:{"Bordeaux":"photos/iphone-18-pro-bordeaux.webp","Argent":"photos/iphone-18-pro-argent.webp","Noir":"photos/iphone-18-pro-noir.webp"}, colors:[["Bordeaux","#5b2230"],["Argent","#e4e4e6"],["Noir","#1d1d1f"]], options:[["256 Go",0],["512 Go",250],["1 To",500]],
     specs:{"Écran":"6,3\" · ProMotion 120 Hz","Puce":"Série A Pro, 6 cœurs","Appareil photo":"Triple 48 Mpx · zoom 8×","Vidéo":"4K 120 i/s · ProRes","Autonomie":"Jusqu’à 33 h de vidéo","Poids":"204 g","Connectique":"USB‑C (10 Gb/s)"}}),
-  P({id:"iphone-promax", cat:"iphone", kind:"phonepro", name:"iPhone 17 Pro Max", tag:"Le plus grand écran. La plus grande autonomie.", price:1479, isNew:true, colors:[C.orange,C.deep,C.silver], options:[["256 Go",0],["512 Go",250],["1 To",500],["2 To",1000]],
+  P({id:"iphone-promax", cat:"iphone", kind:"phonepro", name:"iPhone 18 Pro Max", tag:"Le plus grand écran. La plus grande autonomie.", price:1479, isNew:true, photos:{"Bordeaux":"photos/iphone-18-pro-bordeaux.webp","Argent":"photos/iphone-18-pro-argent.webp","Noir":"photos/iphone-18-pro-noir.webp"}, colors:[["Bordeaux","#5b2230"],["Argent","#e4e4e6"],["Noir","#1d1d1f"]], options:[["256 Go",0],["512 Go",250],["1 To",500],["2 To",1000]],
     specs:{"Écran":"6,9\" · ProMotion 120 Hz","Puce":"Série A Pro, 6 cœurs","Appareil photo":"Triple 48 Mpx · zoom 8×","Vidéo":"4K 120 i/s · ProRes","Autonomie":"Jusqu’à 39 h de vidéo","Poids":"231 g","Connectique":"USB‑C (10 Gb/s)"}}),
   P({id:"macbook-air", cat:"mac", kind:"laptop", name:"MacBook Air 13\"", tag:"Léger comme l’air. Puissant comme jamais.", price:1199, colors:[C.sky,C.silver,C.star,C.midnight], options:[["16 Go · 256 Go",0],["16 Go · 512 Go",230],["24 Go · 512 Go",460]],
     specs:{"Écran":"13,6\" Liquid Retina","Puce":"Série M, CPU 10 cœurs","Mémoire":"16 à 32 Go unifiée","Autonomie":"Jusqu’à 18 h","Poids":"1,24 kg","Connectique":"2× Thunderbolt · MagSafe"}}),
@@ -477,7 +498,7 @@ const PROMO_CODES = {ORCHARD10:{type:"pct", v:10, label:"−10 %"}, BIENVENUE:{t
 /* ============================== base de données (localStorage) ============================== */
 const KEY = "orchard.db.v1";
 const state = { db: null, compare: [], q: "", cat: "all", storeTab: "new", sort: "pop", sel: {}, music: {i: 0, playing: false, t: 0}, mapDest: null, twofa: null };
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state.db)); } catch (e) { console.warn(e); } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state.db)); return true; } catch (e) { console.warn(e); return false; } };
 const me = () => state.db && state.db.users.find(u => u.id === state.db.session);
 async function makeUser(o) {
   const salt = uid();
@@ -490,7 +511,7 @@ async function seed() {
   const t = now();
   const demo = await makeUser({ email: "demo@orchard.app", pass: "demo1234", name: "Camille Martin", phone: "06 12 34 56 78", birth: "1994-05-12",
     address: {line: "12 rue des Vergers", zip: "75011", city: "Paris", country: "France"},
-    devices: [{id: uid(), pid: "iphone-pro", name: "iPhone de Camille", color: "Orange cosmique", serial: "OR7K2M9QX1", added: t - 200 * DAY},
+    devices: [{id: uid(), pid: "iphone-pro", name: "iPhone de Camille", color: "Bordeaux", serial: "OR7K2M9QX1", added: t - 200 * DAY},
               {id: uid(), pid: "macbook-air", name: "MacBook Air de Camille", color: "Minuit", serial: "OR4H8P2LZ7", added: t - 320 * DAY},
               {id: uid(), pid: "airpods-pro", name: "AirPods Pro", color: "Blanc", serial: "OR1C5V8NB3", added: t - 90 * DAY},
               {id: uid(), pid: "watch", name: "Watch de Camille", color: "Minuit", serial: "OR9W3E6RT4", added: t - 150 * DAY}],
@@ -498,7 +519,7 @@ async function seed() {
     icloud: {plan: 200, used: {photos: 86.4, backups: 31.2, docs: 14.8, mail: 3.1}},
     cards: [{id: uid(), brand: "Visa", last4: "4242", exp: "08/28", holder: "CAMILLE MARTIN", def: true}, {id: uid(), brand: "Mastercard", last4: "5100", exp: "02/27", holder: "CAMILLE MARTIN", def: false}],
     favorites: ["vision-pro", "ipad-pro"], apps: ["notes-plus", "focus"], photos: 24,
-    sessions: [{id: uid(), device: "Navigateur web", place: "Paris, FR", last: t, current: true}, {id: uid(), device: "iPhone 17 Pro", place: "Paris, FR", last: t - 3600e3}, {id: uid(), device: "MacBook Air", place: "Lyon, FR", last: t - 3 * DAY}],
+    sessions: [{id: uid(), device: "Navigateur web", place: "Paris, FR", last: t, current: true}, {id: uid(), device: "iPhone 18 Pro", place: "Paris, FR", last: t - 3600e3}, {id: uid(), device: "MacBook Air", place: "Lyon, FR", last: t - 3 * DAY}],
     notifications: [{id: uid(), title: "Bienvenue dans Orchard", body: "Votre écosystème est prêt. Explorez vos appareils et services.", time: t - 2 * DAY, read: false, icon: "spark"},
                     {id: uid(), title: "Sauvegarde iCloud réussie", body: "Votre iPhone a été sauvegardé cette nuit.", time: t - 9 * 3600e3, read: false, icon: "cloud"}] });
   const admin = await makeUser({ email: "admin@orchard.app", pass: "admin1234", name: "Alex Admin", role: "admin", created: t - 400 * DAY });
@@ -583,7 +604,7 @@ function pcard(p) {
   const u = me(), d = pdata(p), fav = u && u.favorites.includes(p.id), cmp = state.compare.includes(p.id);
   return `<div class="card hover pcard" data-go="#/device/${p.id}">
     <button class="ib fav ${fav ? "on" : ""}" data-act="fav" data-id="${p.id}" aria-label="Favori">${ic("heart")}</button>
-    <div class="art">${art(p.kind, p.colors[0][1])}</div>
+    <div class="art">${pimg(p, p.colors[0][1])}</div>
     <div class="row" style="gap:6px;min-height:22px">${p.isNew ? `<span class="pill new">Nouveau</span>` : ""}${d.promo ? `<span class="pill promo">−${d.promo} %</span>` : ""}${d.stock <= 0 ? `<span class="pill bad">Épuisé</span>` : d.stock < 8 ? `<span class="pill warn">Stock limité</span>` : ""}</div>
     <h3>${esc(p.name)}</h3><div class="muted small">${esc(p.tag)}</div>
     <div class="row between" style="margin-top:8px"><div class="price">À partir de ${eur(finalPrice(p))}${d.promo ? `<s>${eur(d.price)}</s>` : ""}</div>
@@ -618,11 +639,11 @@ V.home = () => {
       <p class="muted" style="max-width:420px">Triple caméra 48 Mpx, écran ProMotion et une autonomie record. Tout votre écosystème, réuni dans votre poche.</p>
       <div class="row wrap"><button class="btn" data-go="#/device/${feat.id}">Découvrir</button><button class="btn line" style="color:#fff;box-shadow:inset 0 0 0 1.5px #fff" data-act="quickAdd" data-id="${feat.id}">Acheter · ${eur(finalPrice(feat))}</button></div>
     </div>
-    <div class="big">${art(feat.kind, feat.colors[0][1])}</div>
+    <div class="big">${pimg(feat, feat.colors[0][1])}</div>
   </section>
   ${u ? `<div class="sec"><h2>Votre écosystème</h2><a href="#/account">Tout gérer ${"›"}</a></div>
   <div class="grid g4">
-    <div class="card hover" data-go="#/account/devices"><div class="eyebrow">Appareils</div><div class="kpi">${u.devices.length}</div><div class="row" style="gap:2px;margin-top:6px">${u.devices.slice(0, 4).map(d => `<div style="width:42px;height:42px">${art(prod(d.pid)?.kind || "phone", "#8e8e93")}</div>`).join("")}</div></div>
+    <div class="card hover" data-go="#/account/devices"><div class="eyebrow">Appareils</div><div class="kpi">${u.devices.length}</div><div class="row" style="gap:2px;margin-top:6px">${u.devices.slice(0, 4).map(d => `<div style="width:42px;height:42px">${pimg(prod(d.pid), "#8e8e93")}</div>`).join("")}</div></div>
     <div class="card hover" data-go="#/account/icloud"><div class="eyebrow">iCloud</div><div class="row" style="margin-top:6px">${ring(used / u.icloud.plan, "#0a84ff", `${Math.round(used / u.icloud.plan * 100)}%`, 76, 9)}<div class="small muted">${gb(used)}<br>sur ${gb(u.icloud.plan)}</div></div></div>
     <div class="card hover" data-go="#/account/subs"><div class="eyebrow">Abonnements</div><div class="kpi">${Object.keys(u.subs).length}</div><div class="small muted">${eur(Object.values(u.subs).reduce((s, x) => s + x.price, 0))} / mois</div></div>
     <div class="card hover" data-go="${pending[0] ? "#/order/" + pending[0].id : "#/orders"}"><div class="eyebrow">Livraison</div>${pending[0] ? `<div style="font-weight:600;margin:8px 0">${STAGES[stageOf(pending[0])]}</div><div class="steps">${STAGES.map((_, i) => `<i class="${i < stageOf(pending[0]) ? "on" : i === stageOf(pending[0]) ? "cur" : ""}"></i>`).join("")}</div><div class="tiny muted" style="margin-top:8px">${esc(pending[0].id)}</div>` : `<div class="kpi">0</div><div class="small muted">Aucune commande en cours</div>`}</div>
@@ -649,7 +670,7 @@ V.device = (id) => {
   const related = PRODUCTS.filter(x => x.cat === p.cat && x.id !== id).slice(0, 3);
   return `${back("#/devices/" + p.cat, "Appareils")}
   <div class="detail">
-    <div class="stage card glass" id="stage">${art(p.kind, p.colors[s.color][1])}</div>
+    <div class="stage card glass" id="stage">${pimg(p, p.colors[s.color][1])}</div>
     <div class="col" style="gap:18px">
       <div class="row" style="gap:6px">${p.isNew ? `<span class="pill new">Nouveau</span>` : ""}${d.promo ? `<span class="pill promo">−${d.promo} %</span>` : ""}<span class="pill">★ ${p.rating}</span></div>
       <h1>${esc(p.name)}</h1><p class="muted" style="font-size:19px;margin-top:-8px">${esc(p.tag)}</p>
@@ -674,7 +695,7 @@ V.compare = () => {
   const keys = [...new Set(ps.flatMap(p => Object.keys(p.specs)))];
   const sel = (cur, i) => `<select class="input" data-act-change="cmpSel" data-i="${i}" style="width:100%">${PRODUCTS.map(p => `<option value="${p.id}" ${p.id === cur ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>`;
   return `${back("#/devices", "Appareils")}<div class="sec" style="margin-top:0"><div><span class="eyebrow">Comparateur</span><h1>Comparer</h1></div>${ids.length < 3 ? `<button class="btn ghost" data-act="cmpAdd">${ic("plus")}Ajouter</button>` : ""}</div>
-  <div class="card tablewrap"><table class="specs" style="min-width:${ids.length * 200 + 140}px"><tr><th></th>${ps.map((p, i) => `<td style="text-align:center">${sel(p.id, i)}<div style="height:150px;display:grid;place-items:center;margin:10px 0">${art(p.kind, p.colors[0][1]).replace("<svg", '<svg style="height:140px"')}</div><b>${esc(p.name)}</b><div class="price" style="margin:4px 0 10px">${eur(finalPrice(p))}</div><div class="row" style="justify-content:center"><button class="btn sm" data-act="quickAdd" data-id="${p.id}">Acheter</button>${ids.length > 1 ? `<button class="btn sm ghost" data-act="cmpRemove" data-id="${p.id}">Retirer</button>` : ""}</div></td>`).join("")}</tr>
+  <div class="card tablewrap"><table class="specs" style="min-width:${ids.length * 200 + 140}px"><tr><th></th>${ps.map((p, i) => `<td style="text-align:center">${sel(p.id, i)}<div style="height:150px;display:grid;place-items:center;margin:10px 0">${pimg(p, p.colors[0][1]).replace("<svg", '<svg style="height:140px"')}</div><b>${esc(p.name)}</b><div class="price" style="margin:4px 0 10px">${eur(finalPrice(p))}</div><div class="row" style="justify-content:center"><button class="btn sm" data-act="quickAdd" data-id="${p.id}">Acheter</button>${ids.length > 1 ? `<button class="btn sm ghost" data-act="cmpRemove" data-id="${p.id}">Retirer</button>` : ""}</div></td>`).join("")}</tr>
   <tr><th>Couleurs</th>${ps.map(p => `<td><div class="row" style="justify-content:center;gap:6px">${p.colors.map(c => `<span class="sw" style="width:16px;height:16px;background:${c[1]}" title="${esc(c[0])}"></span>`).join("")}</div></td>`).join("")}</tr>
   <tr><th>Stockage / config.</th>${ps.map(p => `<td style="text-align:center">${p.options.map(o => esc(o[0])).join("<br>")}</td>`).join("")}</tr>
   ${keys.map(k => `<tr><th>${esc(k)}</th>${ps.map(p => `<td style="text-align:center">${esc(p.specs[k] || "—")}</td>`).join("")}</tr>`).join("")}</table></div>`;
@@ -774,7 +795,7 @@ V.cart = () => {
   const u = me(); if (!u) return `<h1>Panier</h1>` + empty("cart", "Votre panier vous attend", "Connectez-vous pour retrouver votre panier.", `<button class="btn" data-go="#/login?next=%23%2Fcart">Se connecter</button>`);
   const L = cartLines(u), sub = L.reduce((s, i) => s + i.unit * i.qty, 0);
   return `<div class="sec" style="margin-top:0"><h1>Panier</h1>${L.length ? `<button class="btn ghost sm" data-act="clearCart">Vider</button>` : ""}</div>
-  ${L.length ? `<div class="grid" style="grid-template-columns:1.6fr 1fr;align-items:start" id="cartgrid"><div class="card">${L.map((i, k) => `<div class="row" style="padding:14px 0;${k ? "border-top:1px solid var(--line)" : ""}"><div style="width:84px;height:84px;flex:none;cursor:pointer" data-go="#/device/${i.pid}">${art(i.p.kind, (i.p.colors.find(c => c[0] === i.color) || i.p.colors[0])[1])}</div>
+  ${L.length ? `<div class="grid" style="grid-template-columns:1.6fr 1fr;align-items:start" id="cartgrid"><div class="card">${L.map((i, k) => `<div class="row" style="padding:14px 0;${k ? "border-top:1px solid var(--line)" : ""}"><div style="width:84px;height:84px;flex:none;cursor:pointer" data-go="#/device/${i.pid}">${pimg(i.p, (i.p.colors.find(c => c[0] === i.color) || i.p.colors[0])[1])}</div>
     <div style="flex:1;min-width:0"><b>${esc(i.p.name)}</b><div class="tiny muted">${esc(i.p.options[i.opt][0])} · ${esc(i.color)}</div><div class="row" style="gap:4px;margin-top:6px"><button class="ib" style="width:30px;height:30px" data-act="cartQty" data-k="${k}" data-d="-1" aria-label="Moins">${ic("minus")}</button><b>${i.qty}</b><button class="ib" style="width:30px;height:30px" data-act="cartQty" data-k="${k}" data-d="1" aria-label="Plus">${ic("plus")}</button><button class="btn sm ghost" style="margin-left:8px" data-act="cartDel" data-k="${k}">Supprimer</button></div></div>
     <b>${eur(i.unit * i.qty)}</b></div>`).join("")}</div>
     <div class="card glass col" style="position:sticky;top:90px"><h3>Récapitulatif</h3><div class="row between small"><span class="muted">Sous-total</span><span>${eur(sub)}</span></div><div class="row between small"><span class="muted">Livraison</span><span>Gratuite</span></div><div style="height:1px;background:var(--line)"></div><div class="row between"><b>Total TTC</b><b class="kpi" style="font-size:24px">${eur(sub)}</b></div><button class="btn" data-go="#/checkout">${ic("lock")}Passer la commande</button><div class="tiny muted" style="text-align:center">Codes promo applicables à l’étape suivante</div></div></div>`
@@ -805,7 +826,7 @@ V.checkout = () => {
     <button class="btn" id="payBtn" data-act="pay" ${u.cards.length ? "" : "disabled"}>${ic("lock")}Payer ${eur(total)}</button></div></div>`;
 };
 V.orders = () => { if (!need()) return ""; const u = me(); const list = state.db.orders.filter(o => o.uid === u.id).sort((a, b) => b.created - a.created);
-  return `<div class="sec" style="margin-top:0"><h1>Commandes</h1></div>${list.length ? `<div class="col">${list.map(o => `<div class="card hover row wrap" data-go="#/order/${o.id}"><div class="row" style="gap:0">${o.items.slice(0, 3).map(i => `<div style="width:64px;height:64px">${art(prod(i.pid).kind, (prod(i.pid).colors.find(c => c[0] === i.color) || prod(i.pid).colors[0])[1])}</div>`).join("")}</div>
+  return `<div class="sec" style="margin-top:0"><h1>Commandes</h1></div>${list.length ? `<div class="col">${list.map(o => `<div class="card hover row wrap" data-go="#/order/${o.id}"><div class="row" style="gap:0">${o.items.slice(0, 3).map(i => `<div style="width:64px;height:64px">${pimg(prod(i.pid), (prod(i.pid).colors.find(c => c[0] === i.color) || prod(i.pid).colors[0])[1])}</div>`).join("")}</div>
     <div style="flex:1;min-width:180px"><b>Commande ${esc(o.id)}</b><div class="tiny muted">${fdate(o.created)} · ${o.items.reduce((s, i) => s + i.qty, 0)} article(s)</div>${stageOf(o) >= 0 && stageOf(o) < 4 ? `<div class="steps" style="margin-top:8px;max-width:240px">${STAGES.map((_, i) => `<i class="${i < stageOf(o) ? "on" : i === stageOf(o) ? "cur" : ""}"></i>`).join("")}</div>` : ""}</div>
     <div style="text-align:right">${stagePill(o)}<div style="font-weight:600;margin-top:6px">${eur(o.total)}</div></div></div>`).join("")}</div>` : empty("box", "Aucune commande", "Vos commandes et leur suivi apparaîtront ici.", `<button class="btn" data-go="#/store">Découvrir la boutique</button>`)}`; };
 V.order = (id) => { if (!need()) return ""; const u = me(); const o = state.db.orders.find(x => x.id === id && (x.uid === u.id || u.role === "admin"));
@@ -816,7 +837,7 @@ V.order = (id) => { if (!need()) return ""; const u = me(); const o = state.db.o
     ${s < 0 ? `<p class="muted">Cette commande a été annulée et remboursée.</p>` : `<div class="timeline">${STAGES.map((st, i) => `<div class="tl ${i < s || s === 4 ? "done" : i === s ? "now" : ""}"><div class="dot">${i < s || s === 4 ? ic("check") : ""}</div><div><b class="small">${st}</b><div class="tiny muted">${i <= s ? ftime(o.created + i * STAGE_MS) : i === 4 ? "Prévue le " + eta.toLocaleString("fr-FR", {weekday: "long", hour: "2-digit", minute: "2-digit"}) : "À venir"}</div></div></div>`).join("")}</div>
     <div class="tiny muted">Transporteur : ${esc(o.carrier)} · N° de suivi ${esc(o.tracking)}</div>
     ${s < 2 && o.uid === u.id ? `<button class="btn ghost sm danger" style="margin-top:14px;color:#fff" data-act="cancelOrder" data-id="${o.id}">Annuler la commande</button>` : ""}`}</div>
-  <div class="card col"><h3>Articles</h3>${o.items.map(i => { const p = prod(i.pid); return `<div class="row"><div style="width:56px;height:56px">${art(p.kind, (p.colors.find(c => c[0] === i.color) || p.colors[0])[1])}</div><div style="flex:1"><b class="small">${esc(p.name)}</b><div class="tiny muted">${esc(p.options[i.opt][0])} · ${esc(i.color)} · ×${i.qty}</div></div><span class="small">${eur(i.price * i.qty)}</span></div>`; }).join("")}
+  <div class="card col"><h3>Articles</h3>${o.items.map(i => { const p = prod(i.pid); return `<div class="row"><div style="width:56px;height:56px">${pimg(p, (p.colors.find(c => c[0] === i.color) || p.colors[0])[1])}</div><div style="flex:1"><b class="small">${esc(p.name)}</b><div class="tiny muted">${esc(p.options[i.opt][0])} · ${esc(i.color)} · ×${i.qty}</div></div><span class="small">${eur(i.price * i.qty)}</span></div>`; }).join("")}
     <div style="height:1px;background:var(--line)"></div>${o.discount ? `<div class="row between small" style="color:var(--ok)"><span>Remise</span><span>−${eur(o.discount)}</span></div>` : ""}<div class="row between small"><span class="muted">Livraison</span><span>${o.shipping ? eur(o.shipping) : "Gratuite"}</span></div><div class="row between"><b>Total</b><b>${eur(o.total)}</b></div>
     <div class="tiny muted">Livraison : ${esc(o.address.line)}, ${esc(o.address.zip)} ${esc(o.address.city)}<br>Payé avec la carte •••• ${esc(o.card)}</div>
     <button class="btn ghost sm" data-act="invoice" data-id="${o.id}">Télécharger la facture</button></div></div>`; };
@@ -831,7 +852,7 @@ V.account = (tab = "overview") => {
 const A = {
   overview: u => { const used = Object.values(u.icloud.used).reduce((a, b) => a + b, 0), ords = state.db.orders.filter(o => o.uid === u.id);
     return `<div class="grid g2">
-      <div class="card hover" data-go="#/account/devices"><div class="row between"><h3>Appareils</h3><span class="muted">${u.devices.length}</span></div><div class="col" style="gap:6px;margin-top:10px">${u.devices.slice(0, 3).map(d => `<div class="row small"><div style="width:30px;height:30px">${art(prod(d.pid)?.kind, "#8e8e93")}</div>${esc(d.name)}</div>`).join("") || `<span class="muted small">Aucun appareil</span>`}</div></div>
+      <div class="card hover" data-go="#/account/devices"><div class="row between"><h3>Appareils</h3><span class="muted">${u.devices.length}</span></div><div class="col" style="gap:6px;margin-top:10px">${u.devices.slice(0, 3).map(d => `<div class="row small"><div style="width:30px;height:30px">${pimg(prod(d.pid), "#8e8e93")}</div>${esc(d.name)}</div>`).join("") || `<span class="muted small">Aucun appareil</span>`}</div></div>
       <div class="card hover" data-go="#/account/icloud"><div class="row between"><h3>iCloud</h3><span class="muted">${gb(u.icloud.plan)}</span></div><div style="margin-top:14px">${storageBar(u)}</div></div>
       <div class="card hover" data-go="#/account/subs"><div class="row between"><h3>Abonnements</h3><span class="muted">${eur(Object.values(u.subs).reduce((s, x) => s + x.price, 0))}/mois</span></div><div class="row wrap" style="margin-top:12px;gap:8px">${Object.keys(u.subs).map(k => sicon(svc(k), "sm")).join("") || `<span class="muted small">Aucun</span>`}</div></div>
       <div class="card hover" data-go="#/account/security"><div class="row between"><h3>Sécurité</h3>${u.twoFA ? `<span class="pill ok">Renforcée</span>` : `<span class="pill warn">À améliorer</span>`}</div><p class="muted small" style="margin-top:10px">Double authentification ${u.twoFA ? "activée" : "désactivée"} · ${u.sessions.length} session(s) active(s)</p></div>
@@ -845,7 +866,7 @@ const A = {
     <div style="grid-column:1/-1" class="row"><button class="btn">Enregistrer</button></div></form></div>
     <div class="card" style="margin-top:18px"><h3>Zone sensible</h3><p class="muted small" style="margin:6px 0 14px">La suppression du compte efface toutes vos données de cette démo.</p><button class="btn danger sm" data-act="deleteAccount">Supprimer mon compte</button></div>`,
   devices: u => `<div class="row between" style="margin-bottom:14px"><h2>Mes appareils</h2><button class="btn sm" data-act="addDevice">${ic("plus")}Associer un appareil</button></div>
-    ${u.devices.length ? `<div class="grid g2">${u.devices.map(d => { const p = prod(d.pid); return `<div class="card row" style="align-items:flex-start"><div style="width:80px;height:80px;flex:none">${art(p.kind, (p.colors.find(c => c[0] === d.color) || p.colors[0])[1])}</div><div style="flex:1;min-width:0"><b>${esc(d.name)}</b><div class="tiny muted">${esc(p.name)} · ${esc(d.color)}</div><div class="tiny muted">N° de série ${esc(d.serial)}</div><div class="tiny muted">Associé le ${fdate(d.added)}</div>
+    ${u.devices.length ? `<div class="grid g2">${u.devices.map(d => { const p = prod(d.pid); return `<div class="card row" style="align-items:flex-start"><div style="width:80px;height:80px;flex:none">${pimg(p, (p.colors.find(c => c[0] === d.color) || p.colors[0])[1])}</div><div style="flex:1;min-width:0"><b>${esc(d.name)}</b><div class="tiny muted">${esc(p.name)} · ${esc(d.color)}</div><div class="tiny muted">N° de série ${esc(d.serial)}</div><div class="tiny muted">Associé le ${fdate(d.added)}</div>
       <div class="row wrap" style="gap:6px;margin-top:10px"><button class="btn sm ghost" data-act="findDevice" data-id="${d.id}">Localiser</button><button class="btn sm ghost" data-act="renameDevice" data-id="${d.id}">Renommer</button><button class="btn sm ghost" style="color:var(--bad)" data-act="removeDevice" data-id="${d.id}">Retirer</button></div></div></div>`; }).join("")}</div>` : empty("devices", "Aucun appareil", "Associez un appareil ou achetez-en un dans la boutique.")}`,
   subs: u => `<h2 style="margin-bottom:14px">Abonnements</h2><div class="col">${SERVICES.filter(s => s.sub).map(s => { const x = u.subs[s.id]; return `<div class="card row wrap">${sicon(s, "sm")}<div style="flex:1;min-width:160px"><b>${esc(s.name)}</b><div class="tiny muted">${x ? `${esc(x.plan)} · depuis le ${fdate(x.since)} · renouvellement le ${fdate(x.since + Math.ceil((now() - x.since) / (30 * DAY) + .001) * 30 * DAY)}` : esc(s.short)}</div></div>
     <span class="small">${x ? eur(x.price) + "/mois" : ""}</span>${s.plans && x ? `<select class="input" data-act-change="subPlan" data-id="${s.id}" style="padding:8px">${s.plans.map(([n]) => `<option ${x.plan === n ? "selected" : ""}>${n}</option>`).join("")}</select>` : ""}
@@ -884,7 +905,8 @@ const AD = {
     <td>${x.id === me().id ? "" : `<div class="row" style="gap:4px"><button class="btn sm ghost" data-act="toggleUser" data-id="${x.id}">${x.status === "actif" ? "Suspendre" : "Réactiver"}</button><button class="ib" data-act="delUser" data-id="${x.id}" aria-label="Supprimer">${ic("trash")}</button></div>`}</td></tr>`).join("")}</table></div>`,
   orders: () => `<div class="card tablewrap"><table class="table"><tr><th>Commande</th><th>Client</th><th>Date</th><th>Total</th><th>Statut</th><th></th></tr>${[...state.db.orders].sort((a, b) => b.created - a.created).slice(0, 40).map(o => { const c = state.db.users.find(x => x.id === o.uid); const s = stageOf(o); return `<tr><td><a href="#/order/${o.id}">${esc(o.id)}</a></td><td class="small">${esc(c ? c.name : "Supprimé")}</td><td class="small">${fdate(o.created)}</td><td>${eur(o.total)}</td><td>${stagePill(o)}</td>
     <td><div class="row" style="gap:4px">${s >= 0 && s < 4 ? `<button class="btn sm" data-act="advance" data-id="${o.id}">Étape suivante</button><button class="btn sm ghost" data-act="adminCancel" data-id="${o.id}">Annuler</button>` : ""}</div></td></tr>`; }).join("")}</table></div>`,
-  products: () => `<div class="card tablewrap"><table class="table"><tr><th>Produit</th><th>Prix de base</th><th>Promo %</th><th>Stock</th><th></th></tr>${PRODUCTS.map(p => { const d = pdata(p); return `<tr><td><div class="row"><div style="width:40px;height:40px">${art(p.kind, p.colors[0][1])}</div><b class="small">${esc(p.name)}</b></div></td>
+  products: () => `<div class="card glass row wrap" style="margin-bottom:16px">${ic("photo", 'style="width:26px;flex:none"')}<div style="flex:1;min-width:200px"><b>Photos produits</b><div class="tiny muted">Ajoutez vos propres photos (une par couleur, ou une pour toutes). Elles remplacent les dessins partout : boutique, fiches, panier, commandes. Utilisez uniquement des photos dont vous avez les droits.</div></div></div><div class="card tablewrap"><table class="table"><tr><th>Produit</th><th>Photos</th><th>Prix de base</th><th>Promo %</th><th>Stock</th><th></th></tr>${PRODUCTS.map(p => { const d = pdata(p); return `<tr><td><div class="row"><div style="width:40px;height:40px">${pimg(p, p.colors[0][1])}</div><b class="small">${esc(p.name)}</b></div></td>
+    <td><button class="btn sm ghost" data-act="photos" data-id="${p.id}">${Object.keys(d.photos || {}).length ? Object.keys(d.photos).length + " photo(s)" : "Ajouter"}</button></td>
     <td><input class="input" style="width:110px;padding:6px 8px" type="number" min="1" value="${d.price}" data-act-change="cat" data-id="${p.id}" data-f="price"></td><td><input class="input" style="width:80px;padding:6px 8px" type="number" min="0" max="80" value="${d.promo}" data-act-change="cat" data-id="${p.id}" data-f="promo"></td>
     <td><input class="input" style="width:90px;padding:6px 8px" type="number" min="0" value="${d.stock}" data-act-change="cat" data-id="${p.id}" data-f="stock"></td><td>${d.stock < 8 ? `<span class="pill ${d.stock ? "warn" : "bad"}">${d.stock ? "Faible" : "Épuisé"}</span>` : ""}</td></tr>`; }).join("")}</table></div>`,
   broadcast: () => `<div class="card"><h3 style="margin-bottom:14px">Envoyer une notification à tous les utilisateurs</h3><form data-form="broadcast" class="col"><label class="field">Titre<input name="title" required maxlength="60" placeholder="Nouvelle offre de fin d’année"></label><label class="field">Message<textarea name="body" rows="3" required maxlength="200"></textarea></label><div><button class="btn">${ic("bell")}Envoyer</button></div></form></div>
@@ -1023,6 +1045,12 @@ const ACT = {
   exportData() { const u = me(); const {pass, salt, ...safe} = u; download("mes-donnees-orchard.json", JSON.stringify({...safe, orders: state.db.orders.filter(o => o.uid === u.id)}, null, 2), "application/json"); },
   deleteAccount() { confirmBox("Supprimer votre compte ?", "Cette action est définitive pour cette démo.", "Supprimer", () => { const u = me(); state.db.users = state.db.users.filter(x => x !== u); state.db.session = null; save(); toast("Compte supprimé"); go("#/home"); }); },
   // admin
+  photos(el) { const p = prod(el.dataset.id), ph = (state.db.catalog[p.id] || {}).photos || {};
+    const slot = (key, label, hex) => `<div class="phslot"><div class="pv">${ph[key] ? `<img class="pimg" src="${ph[key]}" alt="">` : hex ? `<span class="sw" style="background:${hex};width:40px;height:40px"></span>` : ic("photo", 'style="width:34px;opacity:.4"')}</div><b>${esc(label)}</b>
+      <label class="btn sm ${ph[key] ? "ghost" : ""}" style="cursor:pointer">${ph[key] ? "Remplacer" : "Choisir"}<input type="file" accept="image/png,image/jpeg,image/webp" hidden data-photo="${esc(key)}" data-id="${p.id}"></label>${ph[key] ? `<button class="btn sm ghost" style="color:var(--bad)" data-act="delPhotoP" data-id="${p.id}" data-k="${esc(key)}">Retirer</button>` : ""}</div>`;
+    modal(`<h3>Photos · ${esc(p.name)}</h3><p class="tiny muted" style="margin:6px 0 16px">PNG à fond transparent conseillé. Les images sont réduites à 800 px et enregistrées dans ce navigateur.</p>
+      <div class="phgrid">${slot("_all", "Toutes couleurs")}${p.colors.map(c => slot(c[0], c[0], c[1])).join("")}</div><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" data-act="closeModal">Terminé</button></div>`); },
+  delPhotoP(el) { const c = state.db.catalog[el.dataset.id]; if (c && c.photos) { delete c.photos[el.dataset.k]; if (!Object.keys(c.photos).length) delete c.photos; } save(); ACT.photos({dataset: {id: el.dataset.id}}); render(false); },
   toggleUser(el) { const x = state.db.users.find(u => u.id === el.dataset.id); x.status = x.status === "actif" ? "suspendu" : "actif"; save(); render(); },
   delUser(el) { const x = state.db.users.find(u => u.id === el.dataset.id); confirmBox(`Supprimer ${x.name} ?`, "Le compte et ses données seront effacés.", "Supprimer", () => { state.db.users = state.db.users.filter(u => u !== x); save(); render(); }); },
   advance(el) { const o = state.db.orders.find(x => x.id === el.dataset.id); o.stage = Math.min(4, stageOf(o) + 1); save(); tick(); render(); },
@@ -1090,7 +1118,12 @@ document.addEventListener("keydown", e => {
   if ((e.key === "Enter" || e.key === " ") && e.target.matches(".switch[data-act]")) { e.preventDefault(); e.target.click(); }
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("#q").focus(); }
 });
-document.addEventListener("change", e => { const el = e.target.closest("[data-act-change]"); if (el && CHANGE[el.dataset.actChange]) CHANGE[el.dataset.actChange](el); });
+document.addEventListener("change", async e => { const fi = e.target.closest("input[data-photo]");
+  if (fi && fi.files[0]) { const f = fi.files[0]; if (!/^image\/(png|jpeg|webp)$/.test(f.type)) return toast("Format accepté : PNG, JPEG ou WebP", "bad");
+    try { const d = await shrink(f); const c = state.db.catalog[fi.dataset.id] || (state.db.catalog[fi.dataset.id] = {}); c.photos = c.photos || {}; const prev = c.photos[fi.dataset.photo]; c.photos[fi.dataset.photo] = d;
+      if (!save()) { if (prev) c.photos[fi.dataset.photo] = prev; else delete c.photos[fi.dataset.photo]; return toast("Espace du navigateur plein : retirez des photos", "bad"); }
+      toast("Photo enregistrée"); ACT.photos({dataset: {id: fi.dataset.id}}); render(false); } catch (err) { toast("Image illisible", "bad"); } return; }
+  const el = e.target.closest("[data-act-change]"); if (el && CHANGE[el.dataset.actChange]) CHANGE[el.dataset.actChange](el); });
 document.addEventListener("submit", async e => { const f = e.target.closest("form[data-form]"); if (!f) return; e.preventDefault(); const fn = FORMS[f.dataset.form]; if (!fn) return;
   const btn = $("button:not([type=button])", f); if (btn) btn.disabled = true; try { await fn(Object.fromEntries(new FormData(f)), f); } finally { if (btn && btn.isConnected) btn.disabled = false; } });
 document.addEventListener("submit", e => { if (e.target.id === "addrForm") e.preventDefault(); });
@@ -1101,7 +1134,7 @@ q.addEventListener("input", () => {
   if (!t) { sres.classList.remove("show"); return; }
   const n = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const ps = PRODUCTS.filter(p => n(p.name + " " + p.tag + " " + p.cat).includes(t)).slice(0, 6), ss = SERVICES.filter(s => n(s.name + " " + s.short).includes(t)).slice(0, 4);
-  sres.innerHTML = ps.map(p => `<a href="#/device/${p.id}"><div class="mini">${art(p.kind, p.colors[0][1])}</div><div><b class="small">${esc(p.name)}</b><div class="tiny muted">${eur(finalPrice(p))}</div></div></a>`).join("") + ss.map(s => `<a href="#/service/${s.id}">${sicon(s, "sm")}<div><b class="small">${esc(s.name)}</b><div class="tiny muted">${esc(s.short)}</div></div></a>`).join("") || `<div class="small muted" style="padding:12px">Aucun résultat pour « ${esc(q.value)} »</div>`;
+  sres.innerHTML = ps.map(p => `<a href="#/device/${p.id}"><div class="mini">${pimg(p, p.colors[0][1])}</div><div><b class="small">${esc(p.name)}</b><div class="tiny muted">${eur(finalPrice(p))}</div></div></a>`).join("") + ss.map(s => `<a href="#/service/${s.id}">${sicon(s, "sm")}<div><b class="small">${esc(s.name)}</b><div class="tiny muted">${esc(s.short)}</div></div></a>`).join("") || `<div class="small muted" style="padding:12px">Aucun résultat pour « ${esc(q.value)} »</div>`;
   sres.classList.add("show");
 });
 q.addEventListener("keydown", e => { if (e.key === "Enter") { const f = $("a", sres); if (f) { location.hash = f.getAttribute("href"); q.value = ""; sres.classList.remove("show"); q.blur(); } } if (e.key === "Escape") { q.value = ""; sres.classList.remove("show"); q.blur(); } });
