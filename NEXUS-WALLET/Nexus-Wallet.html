@@ -97,19 +97,32 @@ nav button.on{color:var(--vio2);font-weight:600}
     clock: 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', key: 'M15 7a4 4 0 1 1-3.9 4.9L4 19v2h3v-2h2v-2h2l1.1-1.1A4 4 0 0 1 15 7zM16 10h.01',
     device: 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2', euro: 'M14.5 7.5a5 5 0 1 0 0 9M5 10.5h7M5 13.5h7',
     globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z',
-    chev: 'm9 6 6 6-6 6', arrow: 'M5 12h14M13 6l6 6-6 6', close: 'M6 6l12 12M18 6 6 18'
+    chev: 'm9 6 6 6-6 6', edit: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z', arrow: 'M5 12h14M13 6l6 6-6 6', close: 'M6 6l12 12M18 6 6 18'
   };
 
   // ---------- Données fictives ----------
-  const TOTAL = 125840.5, BTC = 92400, ETH = 3250, DAY = 2.61;
+  const BTC = 92400, ETH = 3250;
   const COINS = [
     { s: 'BTC', n: 'Bitcoin', p: 92400, c: 2.31, q: 0.7421, d: 4, col: '#F7931A', fg: '#1A0E00', g: '₿', net: 'Bitcoin', cap: 1.83e12, vol: 3.12e10, addr: 'bc1qdemo7nexus0wallet0fictive0x9k2' },
     { s: 'ETH', n: 'Ethereum', p: 3250, c: 3.87, q: 8.15, d: 4, col: '#627EEA', fg: '#fff', g: 'Ξ', net: 'Ethereum (ERC-20)', cap: 3.91e11, vol: 1.64e10, addr: '0xDEMO0NEXUS0WALLET0FICTIVE00000000000000' },
     { s: 'SOL', n: 'Solana', p: 185.4, c: 5.62, q: 64.2, d: 2, col: '#9945FF', fg: '#fff', g: '◎', net: 'Solana', cap: 8.8e10, vol: 4.7e9, addr: 'DEMOnexusWALLETfictiveS0LANA000000000000' },
     { s: 'BNB', n: 'BNB', p: 640, c: 1.12, q: 12.5, d: 3, col: '#F3BA2F', fg: '#1A1300', g: 'B', net: 'BNB Smart Chain (BEP-20)', cap: 9.3e10, vol: 1.9e9, addr: '0xDEMO0NEXUS0WALLET0FICTIVE0BSC000000000' },
     { s: 'USDT', n: 'Tether USD', p: 0.92, c: 0.01, q: 6420.75, d: 2, col: '#26A17B', fg: '#fff', g: '₮', net: 'Tron (TRC-20)', cap: 1.28e11, vol: 4.85e10, addr: 'TDEMOnexusWALLETfictiveTRON0000000' },
-    { s: 'XRP', n: 'XRP', p: 2.15, c: -1.84, q: 2313.11, d: 2, col: '#E6E8F0', fg: '#0B0B12', g: 'X', net: 'XRP Ledger', cap: 1.23e11, vol: 3.4e9, addr: 'rDEMOnexusWALLETfictiveXRPL000000' }
+    { s: 'XRP', n: 'XRP', p: 2.15, c: -1.84, q: 2313.11, d: 2, col: '#E6E8F0', fg: '#0B0B12', g: 'X', net: 'XRP Ledger', cap: 1.23e11, vol: 3.4e9, addr: 'rDEMOnexusWALLETfictiveXRPL000000' },
+    { s: 'ADA', n: 'Cardano', p: 0.85, c: 1.94, q: 0, d: 2, col: '#0033AD', fg: '#fff', g: '₳', net: 'Cardano', cap: 3.0e10, vol: 9.1e8, addr: 'addrDEMOnexusWALLETfictiveCARDANO0000' },
+    { s: 'DOGE', n: 'Dogecoin', p: 0.34, c: -2.41, q: 0, d: 2, col: '#C2A633', fg: '#1A1300', g: 'Ð', net: 'Dogecoin', cap: 5.0e10, vol: 2.2e9, addr: 'DDEMOnexusWALLETfictiveDOGE00000' },
+    { s: 'AVAX', n: 'Avalanche', p: 34.5, c: 4.12, q: 0, d: 3, col: '#E84142', fg: '#fff', g: 'A', net: 'Avalanche C-Chain', cap: 1.4e10, vol: 6.3e8, addr: '0xDEMO0NEXUS0WALLET0FICTIVE0AVAX0000000' },
+    { s: 'LTC', n: 'Litecoin', p: 95, c: 0.83, q: 0, d: 4, col: '#345D9D', fg: '#fff', g: 'Ł', net: 'Litecoin', cap: 7.1e9, vol: 5.4e8, addr: 'ltcDEMOnexusWALLETfictive00000000' }
   ];
+  // Quantités et nom modifiables par l'utilisateur, gardés dans ce navigateur uniquement.
+  const DEFQ = Object.fromEntries(COINS.map((c) => [c.s, c.q]));
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem('nexus-wallet') || '{}') || {}; } catch (e) { saved = {}; }
+  if (saved.q) COINS.forEach((c) => { if (typeof saved.q[c.s] === 'number' && saved.q[c.s] >= 0) c.q = saved.q[c.s]; });
+  const held = () => COINS.filter((c) => c.q > 0);
+  const total = () => COINS.reduce((a, c) => a + c.q * c.p, 0);
+  const dayPct = () => { const t = total(); return t ? COINS.reduce((a, c) => a + c.q * c.p * c.c, 0) / t : 0; };
+  const initials = () => (S.name.trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2) || 'NX').toUpperCase();
+  function persist() { try { localStorage.setItem('nexus-wallet', JSON.stringify({ q: Object.fromEntries(COINS.map((c) => [c.s, c.q])), name: S.name })); } catch (e) { /* stockage indisponible */ } }
   const coin = (s) => COINS.find((c) => c.s === s);
   const NETS = [
     { id: 'btc', name: 'Bitcoin', std: 'Native SegWit · BTC', col: '#F7931A', fg: '#1A0E00', g: '₿', addr: COINS[0].addr },
@@ -151,7 +164,8 @@ nav button.on{color:var(--vio2);font-weight:600}
   // ---------- État ----------
   const S = { screen: 'lock', phase: 'idle', tab: 'home', anim: true, hide: false, range: '7J', sheet: null, step: 'form', coin: 'BTC',
     amt: '0,0150', to: '', eurAmt: '250', q: '', mf: 'all', mOpen: 'BTC', af: 'all', aOpen: 't1', nSel: 'btc', off: { polygon: true, arbitrum: true },
-    faceId: true, twoFa: true, autoLock: true, notif: true, toast: '' };
+    faceId: true, twoFa: true, autoLock: true, notif: true, toast: '',
+    name: typeof saved.name === 'string' && saved.name.trim() ? saved.name : 'Utilisateur', addQ: '', nameIn: '' };
   let toastT, scanT;
   function set(o, anim) { Object.assign(S, o); S.anim = !!anim; render(); }
   function toast(m) { clearTimeout(toastT); set({ toast: m }); toastT = setTimeout(() => set({ toast: '' }), 2800); }
@@ -186,15 +200,16 @@ nav button.on{color:var(--vio2);font-weight:600}
   }
 
   function home() {
-    const R = RANGES[S.range], vals = series(R[5], R[1], TOTAL, R[0], R[2]), ch = build(vals, 342, 150, 14);
+    const TOTAL = total(), DAY = dayPct();
+    const R = RANGES[S.range], vals = series(R[5], R[1], TOTAL || 1, R[0], R[2]), ch = build(vals, 342, 150, 14);
     home.ctx = { vals, ch, R };
     const h = S.hide, last = ch.pts[ch.pts.length - 1];
     const acts = [['send', 'Envoyer', I.send, 'grad', ''], ['receive', 'Recevoir', I.recv, '', '#C4B5FD'], ['buy', 'Acheter', I.plus, '', '#7DBBFF'], ['sell', 'Vendre', I.minus, '', '#E4E4F0']];
     return `<div class="scroll ${S.anim ? 'anim' : ''}">
       <div aria-hidden="true" style="position:absolute;top:-140px;left:-60px;width:420px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(139,92,246,.20),rgba(46,155,255,.06) 50%,transparent 70%);pointer-events:none;animation:none"></div>
       <header class="row" style="position:relative">
-        <div aria-hidden="true" style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#8B5CF6,#2E9BFF);display:flex;align-items:center;justify-content:center;font:600 14px var(--num);flex:none">UD</div>
-        <div class="col" style="flex:1;min-width:0"><span class="mut" style="font-size:12px">Bonjour,</span><b style="font-size:15px">Utilisateur</b></div>
+        <div aria-hidden="true" style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#8B5CF6,#2E9BFF);display:flex;align-items:center;justify-content:center;font:600 14px var(--num);flex:none">${esc(initials())}</div>
+        <div class="col" style="flex:1;min-width:0"><span class="mut" style="font-size:12px">Bonjour,</span><b style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(S.name)}</b></div>
         <button class="iconbtn press" data-act="toast" data-arg="Aucune nouvelle notification." aria-label="Notifications">${svg(I.bell, 20, 1.8)}<span style="position:absolute;top:10px;right:11px;width:7px;height:7px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 2px #101018"></span></button>
       </header>
       <section class="col" style="gap:8px;position:relative">
@@ -203,7 +218,7 @@ nav button.on{color:var(--vio2);font-weight:600}
           <span class="row" style="margin-left:auto;gap:6px;font-size:12px;color:#C9C9DC;padding:5px 10px;border-radius:999px;background:#11111B;border:1px solid #22223A"><span style="width:6px;height:6px;border-radius:50%;background:var(--up)"></span>6 réseaux</span></div>
         <div class="num" style="font-weight:700;font-size:40px;line-height:1.05;letter-spacing:-.02em">${h ? '•••••• €' : eur(TOTAL)}</div>
         <div style="font-size:13px;color:#A8A8C0">${h ? '≈ •••• BTC · •••• ETH' : `≈ ${nf(TOTAL / BTC, 5)} BTC · ${nf(TOTAL / ETH, 4)} ETH`}</div>
-        <div class="row" style="gap:10px;flex-wrap:wrap"><span class="num" style="font-weight:600;font-size:13px;padding:5px 10px;border-radius:8px;color:var(--up);background:rgba(52,211,153,.12)">▲ +${nf(DAY)} %</span><span style="font-size:13px;color:#A8A8C0">${h ? '••••' : '+' + eur(TOTAL - TOTAL / (1 + DAY / 100))} aujourd'hui</span></div>
+        <div class="row" style="gap:10px;flex-wrap:wrap"><span class="num" style="font-weight:600;font-size:13px;padding:5px 10px;border-radius:8px;color:${DAY >= 0 ? 'var(--up)' : 'var(--down)'};background:${DAY >= 0 ? 'rgba(52,211,153,.12)' : 'rgba(248,113,113,.12)'}">${DAY >= 0 ? '▲ +' : '▼ '}${nf(DAY)} %</span><span style="font-size:13px;color:#A8A8C0">${h ? '••••' : (DAY >= 0 ? '+' : '−') + eur(Math.abs(TOTAL - TOTAL / (1 + DAY / 100)))} aujourd'hui</span></div>
       </section>
       <section class="card col" style="padding:16px 0 14px;gap:10px">
         <div class="row" style="justify-content:space-between;align-items:baseline;padding:0 16px;min-height:36px">
@@ -229,8 +244,9 @@ nav button.on{color:var(--vio2);font-weight:600}
           <span class="${cls}" style="width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;${cls ? 'box-shadow:0 10px 26px -10px rgba(110,100,255,.9)' : `background:var(--s3);border:1px solid var(--line2);color:${col}`}">${svg(ic)}</span>${l}</button>`).join('')}
       </section>
       <section class="col" style="gap:4px">
-        <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2>Mes actifs</h2><button data-act="tab" data-arg="wallet" style="border:0;background:none;color:#A78BFA;font-size:13px;padding:10px 0">Voir tout</button></div>
-        ${COINS.map((c, i) => { const sp = build(series(i * 977 + 31, 24, 1, c.c, 0.05), 56, 26, 3);
+        <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2>Mes actifs</h2><div class="row" style="gap:6px"><button data-act="sheet" data-arg="add" class="press row" style="gap:4px;height:34px;padding:0 12px;border-radius:999px;border:1px solid #3B2F6E;background:rgba(139,92,246,.14);color:#C4B5FD;font-size:13px;font-weight:600">${svg(I.plus, 14, 2.4)}Ajouter</button><button data-act="tab" data-arg="wallet" style="border:0;background:none;color:#A78BFA;font-size:13px;padding:10px 4px">Voir tout</button></div></div>
+        ${held().length ? '' : '<p class="mut" style="margin:8px 0;font-size:14px">Aucun actif. Touchez « Ajouter » pour ajouter une crypto.</p>'}
+        ${held().map((c) => { const i = COINS.indexOf(c), sp = build(series(i * 977 + 31, 24, 1, c.c, 0.05), 56, 26, 3);
           return `<div class="lrow">${coinIcon(c)}<div class="col" style="flex:1;min-width:0;gap:2px"><b style="font-size:15px">${c.n}</b><span class="mut" style="font-size:12px">${nf(c.q, c.d)} ${c.s}</span></div>
           <svg width="56" height="26" viewBox="0 0 56 26" aria-hidden="true" style="flex:none"><path d="${sp.line}" fill="none" stroke="${c.c >= 0 ? '#34D399' : '#F87171'}" stroke-width="1.6" stroke-linejoin="round"/></svg>
           <div class="col" style="align-items:flex-end;gap:2px;width:96px;flex:none"><span class="num" style="font-weight:600;font-size:14px">${h ? '••••' : eur(c.q * c.p)}</span><span style="font-size:12px">${chg(c.c)}</span></div></div>`; }).join('')}
@@ -242,7 +258,7 @@ nav button.on{color:var(--vio2);font-weight:600}
   function market() {
     const big = (n) => n >= 1e12 ? nf(n / 1e12) + ' T€' : n >= 1e9 ? nf(n / 1e9, 1) + ' Md€' : nf(n / 1e6, 0) + ' M€';
     const pr = (n) => nf(n, n < 10 ? 4 : 2) + ' €';
-    const order = ['BTC', 'ETH', 'USDT', 'XRP', 'BNB', 'SOL'].map(coin);
+    const order = ['BTC', 'ETH', 'USDT', 'XRP', 'BNB', 'SOL', 'DOGE', 'ADA', 'AVAX', 'LTC'].map(coin);
     const q = S.q.trim().toLowerCase();
     const list = order.filter((c) => (!q || c.s.toLowerCase().includes(q) || c.n.toLowerCase().includes(q)) && (S.mf === 'all' || (S.mf === 'up' && c.c > 0) || (S.mf === 'down' && c.c < 0) || (S.mf === 'fav' && ['BTC', 'ETH', 'SOL'].includes(c.s))));
     const rows = list.map((c) => {
@@ -296,9 +312,10 @@ nav button.on{color:var(--vio2);font-weight:600}
   }
 
   function wallet() {
+    const TOTAL = total() || 1, H = held();
     const arc = (a0, a1) => { const r = 56, f = (a) => [68 + r * Math.sin(a), 68 - r * Math.cos(a)], p0 = f(a0), p1 = f(a1); return `M${p0[0].toFixed(2)} ${p0[1].toFixed(2)} A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${p1[0].toFixed(2)} ${p1[1].toFixed(2)}`; };
     let acc = 0;
-    const segs = COINS.map((c) => { const pct = c.q * c.p / TOTAL, span = pct * Math.PI * 2, d = arc(acc + 0.08, acc + Math.max(span - 0.08, 0.09)); acc += span; return `<path d="${d}" fill="none" stroke="${c.col}" stroke-width="16" stroke-linecap="round"/>`; }).join('');
+    const segs = H.map((c) => { const pct = c.q * c.p / TOTAL, span = pct * Math.PI * 2, d = arc(acc + 0.08, acc + Math.max(span - 0.08, 0.09)); acc += span; return `<path d="${d}" fill="none" stroke="${c.col}" stroke-width="16" stroke-linecap="round"/>`; }).join('');
     const nets = NETS.map((r) => { const on = !S.off[r.id], open = S.nSel === r.id;
       return `<div style="border-radius:16px;background:var(--s1);border:1px solid ${open ? '#3B2F6E' : '#1C1C2C'};overflow:hidden">
         <div class="row" style="gap:10px;padding:8px 12px 8px 8px"><button data-act="nSel" data-arg="${r.id}" aria-expanded="${open}" class="lrow" style="margin:0;width:auto;flex:1;min-width:0;padding:4px 6px;min-height:44px">
@@ -312,11 +329,12 @@ nav button.on{color:var(--vio2);font-weight:600}
       <header class="row" style="justify-content:space-between"><h1>Portefeuille</h1></header>
       <section class="card row" style="padding:18px;gap:18px">
         <div style="position:relative;width:136px;height:136px;flex:none"><svg class="donut" width="136" height="136" viewBox="0 0 136 136" role="img" aria-label="Répartition du portefeuille de démonstration"><circle cx="68" cy="68" r="56" fill="none" stroke="#171724" stroke-width="16"/>${segs}</svg>
-          <div class="col" style="position:absolute;inset:0;align-items:center;justify-content:center;gap:2px"><span class="mut" style="font-size:11px">Total</span><b class="num" style="font-size:15px">${S.hide ? '••••' : '125 840 €'}</b></div></div>
-        <ul class="col" style="list-style:none;margin:0;padding:0;flex:1;gap:7px;min-width:0">${COINS.map((c) => `<li class="row" style="gap:8px;font-size:13px"><span style="width:10px;height:10px;border-radius:3px;background:${c.col}"></span><span style="flex:1">${c.s}</span><b class="num">${nf(c.q * c.p / TOTAL * 100, 1)} %</b></li>`).join('')}</ul>
+          <div class="col" style="position:absolute;inset:0;align-items:center;justify-content:center;gap:2px"><span class="mut" style="font-size:11px">Total</span><b class="num" style="font-size:15px">${S.hide ? '••••' : nf(total(), 0) + ' €'}</b></div></div>
+        <ul class="col" style="list-style:none;margin:0;padding:0;flex:1;gap:7px;min-width:0">${H.map((c) => `<li class="row" style="gap:8px;font-size:13px"><span style="width:10px;height:10px;border-radius:3px;background:${c.col}"></span><span style="flex:1">${c.s}</span><b class="num">${nf(c.q * c.p / TOTAL * 100, 1)} %</b></li>`).join('')}</ul>
       </section>
-      <section class="col" style="gap:2px"><h2 style="margin-bottom:8px">Avoirs</h2>
-        ${COINS.map((c) => `<div class="row" style="padding:9px 0">${coinIcon(c, 38, 16)}<div class="col" style="flex:1;min-width:0;gap:6px"><div class="kv"><b style="font-size:14px">${c.n}</b><b class="num" style="font-size:14px">${S.hide ? '••••' : eur(c.q * c.p)}</b></div>
+      <section class="col" style="gap:2px"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2>Avoirs</h2><button data-act="sheet" data-arg="add" class="press row" style="gap:4px;height:34px;padding:0 12px;border-radius:999px;border:1px solid #3B2F6E;background:rgba(139,92,246,.14);color:#C4B5FD;font-size:13px;font-weight:600">${svg(I.plus, 14, 2.4)}Ajouter de la crypto</button></div>
+        ${H.length ? '' : '<p class="mut" style="margin:8px 0;font-size:14px">Aucun actif pour le moment.</p>'}
+        ${H.map((c) => `<div class="row" style="padding:9px 0">${coinIcon(c, 38, 16)}<div class="col" style="flex:1;min-width:0;gap:6px"><div class="kv"><b style="font-size:14px">${c.n}</b><b class="num" style="font-size:14px">${S.hide ? '••••' : eur(c.q * c.p)}</b></div>
           <div style="height:4px;border-radius:2px;background:#171724;overflow:hidden"><div style="height:100%;border-radius:2px;background:${c.col};width:${(c.q * c.p / TOTAL * 100).toFixed(1)}%"></div></div><span class="mut" style="font-size:12px">${nf(c.q, c.d)} ${c.s}</span></div></div>`).join('')}
       </section>
       <section class="col" style="gap:10px"><div class="row" style="justify-content:space-between;align-items:baseline"><h2>Réseaux &amp; adresses</h2><span class="mut" style="font-size:12px">${NETS.filter((r) => !S.off[r.id]).length} actifs</span></div>${nets}</section>
@@ -332,11 +350,12 @@ nav button.on{color:var(--vio2);font-weight:600}
     const chev = `<span style="color:#6E6E88">${svg(I.chev, 18)}</span>`;
     return `<div class="scroll ${S.anim ? 'anim' : ''}">
       <header class="row" style="justify-content:space-between"><h1>Profil</h1></header>
-      <section class="row" style="padding:18px;border-radius:22px;gap:14px;background:linear-gradient(150deg,rgba(139,92,246,.20),#11111B 55%,rgba(46,155,255,.10));border:1px solid #2A2446">
-        <div aria-hidden="true" style="width:60px;height:60px;border-radius:50%;flex:none;background:linear-gradient(135deg,#8B5CF6,#2E9BFF);display:flex;align-items:center;justify-content:center;font:700 20px var(--num);box-shadow:0 0 0 3px var(--bg),0 0 0 5px rgba(139,92,246,.5)">UD</div>
-        <div class="col" style="flex:1;gap:3px;min-width:0"><b class="num" style="font-size:18px">Utilisateur</b><span style="font-size:13px;color:#A8A8C0">ID · NX-000000</span>
+      <button data-act="sheet" data-arg="name" aria-label="Modifier mon nom" class="row press" style="width:100%;text-align:left;padding:18px;border-radius:22px;gap:14px;background:linear-gradient(150deg,rgba(139,92,246,.20),#11111B 55%,rgba(46,155,255,.10));border:1px solid #2A2446">
+        <div aria-hidden="true" style="width:60px;height:60px;border-radius:50%;flex:none;background:linear-gradient(135deg,#8B5CF6,#2E9BFF);display:flex;align-items:center;justify-content:center;font:700 20px var(--num);box-shadow:0 0 0 3px var(--bg),0 0 0 5px rgba(139,92,246,.5)">${esc(initials())}</div>
+        <div class="col" style="flex:1;gap:3px;min-width:0"><b class="num" style="font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(S.name)}</b><span style="font-size:13px;color:#A8A8C0">ID · NX-000000</span>
           <span class="row" style="align-self:flex-start;gap:6px;margin-top:4px;font-size:11px;font-weight:600;color:var(--up);padding:4px 8px;border-radius:999px;background:rgba(52,211,153,.12)">${svg(I.shield, 12, 2.4)} Niveau Premium</span></div>
-      </section>
+        <span style="width:40px;height:40px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);color:#C4B5FD">${svg(I.edit, 18, 1.8)}</span>
+      </button>
       <section class="col" style="gap:8px"><h3 class="h3">Sécurité</h3><div style="border-radius:18px;background:var(--s1);border:1px solid #1C1C2C;overflow:hidden">
         ${item('sw', 'faceId', I.face, 'Connexion avec Face ID', S.faceId ? 'Activée' : 'Désactivée', sw('faceId'))}
         ${item('sw', 'twoFa', I.shield, 'Double authentification', S.twoFa ? 'Application d’authentification' : 'Désactivée', sw('twoFa'))}
@@ -350,6 +369,8 @@ nav button.on{color:var(--vio2);font-weight:600}
         ${item('sw', 'notif', I.bell, 'Notifications', '', sw('notif'), 1)}
         ${item('hide', '', I.eye, 'Masquer les soldes', '', sw('hide'), 1)}
         ${item('tab', 'wallet', I.wallet, 'Réseaux blockchain', '', '<span style="font-size:13px;color:#A8A8C0">Gérer</span>', 1)}
+        ${item('sheet', 'add', I.plus, 'Ajouter de la crypto', '', '<span style="color:#6E6E88">' + svg(I.chev, 18) + '</span>', 1)}
+        ${item('reset', '', I.clock, 'Réinitialiser le portefeuille', 'Remet les montants et le nom d\u2019origine', '', 1)}
       </div></section>
       <button data-act="lock" class="press row" style="height:52px;border-radius:16px;justify-content:center;gap:10px;border:1px solid rgba(248,113,113,.35);background:rgba(248,113,113,.08);color:#FCA5A5;font-weight:600;font-size:15px">${svg(I.lock, 18)} Verrouiller l'application</button>
       <p style="margin:0;text-align:center;font-size:11px;color:var(--mut2)">NEXUS WALLET 1.0 · prototype, données fictives</p>
@@ -366,17 +387,24 @@ nav button.on{color:var(--vio2);font-weight:600}
     }
     return d; // motif décoratif : n'encode aucune donnée
   }
-  const FEES = { BTC: 0.00004, ETH: 0.0006, SOL: 0.00001, BNB: 0.0003, USDT: 1, XRP: 0.00002 };
+  const FEES = { BTC: 0.00004, ETH: 0.0006, SOL: 0.00001, BNB: 0.0003, USDT: 1, XRP: 0.00002, ADA: 0.17, DOGE: 1, AVAX: 0.002, LTC: 0.0001 };
   function sheetCalc() {
-    const c = coin(S.coin), a = num(S.amt), e = num(S.eurAmt), fee = FEES[c.s], tq = e > 0 ? e * (1 - 0.0149) / c.p : 0;
+    const c = coin(S.coin), a = num(S.amt), e = num(S.eurAmt), fee = FEES[c.s] || 0, tq = e > 0 ? e * (1 - 0.0149) / c.p : 0;
     return { c, a, e, fee, tq, amtEur: eur(a * c.p), feeTxt: `${nf(fee, fee < 1 ? 5 : 2)} ${c.s} ≈ ${eur(fee * c.p)}`, tqTxt: `${nf(tq, c.d + 2)} ${c.s}`, tfTxt: eur(e * 0.0149) };
   }
   function sheet() {
     const sh = S.sheet, st = S.step, k = sheetCalc(), c = k.c;
-    const title = { send: 'Envoyer', receive: 'Recevoir', buy: 'Acheter', sell: 'Vendre' }[sh] + (st === 'review' ? ' · Vérification' : '');
-    const label = sh === 'receive' ? 'Terminé' : st === 'done' ? 'Fermer' : sh === 'send' ? (st === 'form' ? 'Vérifier' : 'Confirmer') : sh === 'buy' ? 'Acheter' : 'Vendre';
+    const title = { send: 'Envoyer', receive: 'Recevoir', buy: 'Acheter', sell: 'Vendre', add: 'Ajouter de la crypto', name: 'Modifier mon nom' }[sh] + (st === 'review' ? ' · Vérification' : '');
+    const label = sh === 'add' ? 'Ajouter au portefeuille' : sh === 'name' ? 'Enregistrer' : sh === 'receive' ? 'Terminé' : st === 'done' ? 'Fermer' : sh === 'send' ? (st === 'form' ? 'Vérifier' : 'Confirmer') : sh === 'buy' ? 'Acheter' : 'Vendre';
     let body = '';
-    if (st === 'form') body += `<div class="col" style="gap:8px"><span class="mut" style="font-size:12px">Actif</span><div class="chips">${COINS.map((x) => `<button data-act="coin" data-arg="${x.s}" aria-pressed="${x.s === S.coin}" class="chip press ${x.s === S.coin ? 'on' : ''}" style="height:40px;padding:0 12px 0 6px;display:flex;align-items:center;gap:8px">${coinIcon(x, 26, 12)}${x.s}</button>`).join('')}</div></div>`;
+    const pick = sh === 'send' || sh === 'sell' ? held() : COINS;
+    if (st === 'form' && sh !== 'name') body += `<div class="col" style="gap:8px"><span class="mut" style="font-size:12px">${sh === 'add' ? 'Choisissez une crypto' : 'Actif'}</span><div class="chips">${pick.map((x) => `<button data-act="coin" data-arg="${x.s}" aria-pressed="${x.s === S.coin}" class="chip press ${x.s === S.coin ? 'on' : ''}" style="height:40px;padding:0 12px 0 6px;display:flex;align-items:center;gap:8px">${coinIcon(x, 26, 12)}${x.s}</button>`).join('')}</div></div>`;
+    if (sh === 'add') body += `<div class="col" style="gap:12px">
+      <label class="col mut" style="gap:6px;font-size:12px">Quantité de ${c.n} (${c.s}) à ajouter<input id="addQ" class="field big" type="text" inputmode="decimal" value="${esc(S.addQ)}" placeholder="0,00" autocomplete="off"></label>
+      <div class="panel" style="font-size:13px"><div class="kv"><span>Détenu actuellement</span><span>${nf(c.q, c.d)} ${c.s}</span></div><div class="kv"><span>Valeur ajoutée</span><b id="addPrev">${eur(num(S.addQ) * c.p)}</b></div><div class="kv"><span>Cours</span><span>${eur(c.p)}</span></div></div>
+      ${c.q > 0 ? `<button data-act="remove" data-arg="${c.s}" class="press" style="height:44px;border-radius:14px;border:1px solid rgba(248,113,113,.35);background:rgba(248,113,113,.08);color:#FCA5A5;font-weight:600">Retirer ${c.s} du portefeuille</button>` : ''}
+      <span style="font-size:11px;color:var(--mut2)">Montants fictifs, enregistrés seulement dans ce navigateur.</span></div>`;
+    if (sh === 'name') body += `<label class="col mut" style="gap:6px;font-size:12px">Votre nom<input id="nameIn" class="field" type="text" maxlength="40" value="${esc(S.nameIn)}" placeholder="Votre nom" autocomplete="off"></label>`;
     if (sh === 'receive') body += `<div class="col" style="align-items:center;gap:14px"><span style="font-size:13px;color:#A8A8C0">Réseau : <b style="color:var(--fg)">${c.net}</b></span>
       <div style="position:relative;width:208px;height:208px;padding:14px;border-radius:22px;background:#F7F7FB;box-shadow:0 20px 50px -20px rgba(139,92,246,.7)"><svg viewBox="0 0 25 25" width="180" height="180" shape-rendering="crispEdges" role="img" aria-label="QR code décoratif de démonstration"><path d="${qrPath(c.addr)}" fill="#0B0B14"/></svg>
         <span aria-hidden="true" style="position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:12px;background:#0B0B14;border:4px solid #F7F7FB;display:flex;align-items:center;justify-content:center;font:700 18px var(--num);color:${c.col === '#E6E8F0' ? '#fff' : c.col}">${c.g}</span></div>
@@ -429,7 +457,7 @@ nav button.on{color:var(--vio2);font-weight:600}
       lab.textContent = i === n - 1 ? 'Maintenant' : `Il y a ${Math.max(1, Math.round(R[4] * (1 - i / (n - 1))))} ${R[3]}`;
       val.textContent = S.hide ? '•••• €' : eur(vals[i]);
     };
-    const leave = () => { const p = ch.pts[n - 1]; line.hidden = true; dot.style.left = 'calc(100% - 2px)'; dot.style.top = p[1].toFixed(1) + 'px'; lab.textContent = 'Évolution · ' + S.range; val.textContent = S.hide ? '•••• €' : eur(TOTAL); };
+    const leave = () => { const p = ch.pts[n - 1]; line.hidden = true; dot.style.left = 'calc(100% - 2px)'; dot.style.top = p[1].toFixed(1) + 'px'; lab.textContent = 'Évolution · ' + S.range; val.textContent = S.hide ? '•••• €' : eur(total()); };
     box.addEventListener('pointermove', move); box.addEventListener('pointerdown', move); box.addEventListener('pointerleave', leave); box.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') leave(); });
   }
 
@@ -444,13 +472,17 @@ nav button.on{color:var(--vio2);font-weight:600}
       case 'tab': set({ tab: v, sheet: null }, v !== S.tab); $('.scroll') && ($('.scroll').scrollTop = 0); break;
       case 'hide': set({ hide: !S.hide }); break;
       case 'range': set({ range: v }); break;
-      case 'sheet': set({ sheet: v, step: 'form' }); break;
+      case 'sheet': clearTimeout(toastT); set({ sheet: v, step: 'form', addQ: '', nameIn: S.name, toast: '' }); setTimeout(() => { const f = $('#nameIn') || $('#addQ'); if (f) f.focus(); }, 400); break;
+      case 'remove': { const c = coin(v); c.q = 0; persist(); set({ sheet: null }); toast(c.n + ' retiré du portefeuille.'); break; }
+      case 'reset': COINS.forEach((c) => { c.q = DEFQ[c.s]; }); S.name = 'Utilisateur'; persist(); toast('Portefeuille réinitialisé.'); break;
       case 'trade': { const [s, c] = v.split(':'); set({ sheet: s, step: 'form', coin: c }); break; }
       case 'close': set({ sheet: null, step: 'form' }); break;
       case 'coin': set({ coin: v }); break;
       case 'preset': set({ eurAmt: v }); break;
       case 'primary':
-        if (S.sheet === 'receive' || S.step === 'done') set({ sheet: null, step: 'form' });
+        if (S.sheet === 'add') { const c = coin(S.coin), q = num(S.addQ); if (q <= 0 || q > 1e9) { toast('Entrez une quantité valide.'); break; } c.q = +(c.q + q).toFixed(8); persist(); set({ sheet: null }); toast(`${nf(q, c.d)} ${c.s} ajouté au portefeuille.`); }
+        else if (S.sheet === 'name') { const n = S.nameIn.trim().slice(0, 40); if (!n) { toast('Entrez un nom.'); break; } S.name = n; persist(); set({ sheet: null }); toast('Nom enregistré.'); }
+        else if (S.sheet === 'receive' || S.step === 'done') set({ sheet: null, step: 'form' });
         else if (S.sheet === 'send' && S.step === 'form') set({ step: 'review' });
         else set({ step: 'done' });
         break;
@@ -466,14 +498,16 @@ nav button.on{color:var(--vio2);font-weight:600}
     }
   });
   document.addEventListener('input', (e) => {
-    const id = e.target.id; if (!['to', 'amt', 'eurAmt', 'q'].includes(id)) return;
+    const id = e.target.id; if (!['to', 'amt', 'eurAmt', 'q', 'addQ', 'nameIn'].includes(id)) return;
     S[id] = e.target.value;
     if (id === 'q') { render(); return; }
     const k = sheetCalc();
+    if (id === 'addQ' && $('#addPrev')) $('#addPrev').textContent = eur(num(S.addQ) * coin(S.coin).p);
     if (id === 'amt' && $('#amtEur')) $('#amtEur').textContent = k.amtEur;
-    if (id === 'eurAmt') { $('#tq').textContent = k.tqTxt; $('#tf').textContent = k.tfTxt; }
+    if (id === 'eurAmt' && $('#tq')) { $('#tq').textContent = k.tqTxt; $('#tf').textContent = k.tfTxt; }
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.sheet) set({ sheet: null, step: 'form' }); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.target.id === 'addQ' || e.target.id === 'nameIn')) { e.preventDefault(); $('[data-act=primary]').click(); return; }
+    if (e.key === 'Escape' && S.sheet) set({ sheet: null, step: 'form' }); });
   render();
 })();
 </script>
