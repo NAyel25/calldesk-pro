@@ -31,7 +31,7 @@ Livré sous trois formes, avec le même moteur :
 4. Plugin VST3 : double-cliquez sur **`INSTALLER-VST3.bat`** dans le même dossier.
 
 Le ZIP est produit automatiquement par GitHub Actions (`.github/workflows/fader-fm.yml`) sur un
-Windows réel (Visual Studio 2022), après passage des tests. Des paquets macOS (app + VST3,
+Windows réel (Visual Studio, MSVC), après passage des tests. Des paquets macOS (app + VST3,
 universels Intel/Apple Silicon) et Linux sont publiés au même endroit.
 
 ## Utilisation
@@ -114,12 +114,12 @@ Analyse le morceau entier puis règle le moteur **sans jamais aller aux extrême
 
 ## Compiler depuis les sources
 
-Prérequis : CMake ≥ 3.22, un compilateur C++17 (Visual Studio 2022, Xcode, GCC/Clang). JUCE 8 est
+Prérequis : CMake ≥ 3.22, un compilateur C++17 (Visual Studio 2022 ou plus récent, Xcode, GCC/Clang). JUCE 8 est
 téléchargé automatiquement (ou indiquer un dossier local avec `-DFADERFM_JUCE_DIR=...`).
 
 ```bash
-# Windows (Visual Studio 2022)
-cmake -S FADER-FM -B build -G "Visual Studio 17 2022" -A x64
+# Windows (Visual Studio 2022 ou plus récent)
+cmake -S FADER-FM -B build -A x64
 cmake --build build --config Release
 
 # macOS
