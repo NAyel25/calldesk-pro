@@ -1,0 +1,128 @@
+# FADER FM - compilation Windows / macOS / Linux, tests du moteur DSP, paquets prets a l'emploi.
+name: FADER FM build
+
+on:
+  push:
+    paths:
+      - "FADER-FM/**"
+      - ".github/workflows/fader-fm.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+          - name: macOS
+            os: macos-latest
+          - name: Linux
+            os: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependances Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libfreetype-dev libfontconfig1-dev libxrandr-dev \
+            libxinerama-dev libxcursor-dev libxext-dev libgl1-mesa-dev lame
+
+      - name: Configuration CMake
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" == "Windows" ]; then
+            cmake -S FADER-FM -B build -G "Visual Studio 17 2022" -A x64
+          elif [ "$RUNNER_OS" == "macOS" ]; then
+            cmake -S FADER-FM -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+          else
+            cmake -S FADER-FM -B build -DCMAKE_BUILD_TYPE=Release
+          fi
+
+      - name: Compilation
+        run: cmake --build build --config Release --parallel 4
+
+      - name: Tests du moteur DSP
+        working-directory: build
+        run: ctest -C Release --output-on-failure
+
+      - name: Encodeur MP3 (LAME) pour Windows
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          choco install lame -y --no-progress
+          $lame = Get-ChildItem -Path C:\ProgramData\chocolatey -Recurse -Filter lame.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($lame) {
+            New-Item -ItemType Directory -Force -Path lame | Out-Null
+            Copy-Item $lame.FullName lame\lame.exe
+            Get-ChildItem -Path $lame.DirectoryName -Filter *.dll | Copy-Item -Destination lame
+            Write-Host "LAME : $($lame.FullName)"
+          }
+
+      - name: Paquet Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $d = "dist\FADER-FM-Windows"
+          New-Item -ItemType Directory -Force -Path $d | Out-Null
+          Copy-Item "build\FaderFM_artefacts\Release\FADER FM.exe" $d
+          Copy-Item "build\faderfm-cli_artefacts\Release\faderfm-cli.exe" $d
+          Copy-Item -Recurse "build\FaderFMPlugin_artefacts\Release\VST3\FADER FM.vst3" "$d\FADER FM.vst3"
+          if (Test-Path lame) { Copy-Item lame\* $d }
+          Copy-Item FADER-FM\packaging\LISEZ-MOI-WINDOWS.txt "$d\LISEZ-MOI.txt"
+          Copy-Item FADER-FM\packaging\INSTALLER-VST3.bat $d
+          Compress-Archive -Path "$d\*" -DestinationPath dist\FADER-FM-Windows.zip -Force
+
+      - name: Paquet macOS
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p dist/FADER-FM-macOS
+          cp -R "build/FaderFM_artefacts/Release/FADER FM.app" dist/FADER-FM-macOS/
+          cp -R "build/FaderFMPlugin_artefacts/Release/VST3/FADER FM.vst3" dist/FADER-FM-macOS/
+          cp build/faderfm-cli_artefacts/Release/faderfm-cli dist/FADER-FM-macOS/
+          cd dist && ditto -c -k --keepParent FADER-FM-macOS FADER-FM-macOS.zip
+
+      - name: Paquet Linux
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p dist/FADER-FM-Linux
+          cp "build/FaderFM_artefacts/Release/FADER FM" dist/FADER-FM-Linux/
+          cp -R "build/FaderFMPlugin_artefacts/Release/VST3/FADER FM.vst3" dist/FADER-FM-Linux/
+          cp build/faderfm-cli_artefacts/Release/faderfm-cli dist/FADER-FM-Linux/
+          cd dist && tar czf FADER-FM-Linux.tar.gz FADER-FM-Linux
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FADER-FM-${{ matrix.name }}
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+
+  release:
+    name: Publication
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Release "fader-fm-latest"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ls -la dist
+          gh release delete fader-fm-latest -y --cleanup-tag || true
+          gh release create fader-fm-latest dist/* --target "$GITHUB_SHA" --prerelease \
+            --title "FADER FM (derniere version)" \
+            --notes "Compilation automatique de FADER FM depuis ${GITHUB_REF_NAME} (${GITHUB_SHA::7}). Windows : telechargez FADER-FM-Windows.zip, extrayez, lancez FADER FM.exe."

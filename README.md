@@ -9,6 +9,10 @@
 5. Suivez l’assistant : Oui → Suivant → J’accepte → Installer → Fermer.
 
 
+> 🎚️ **Nouveau : [FADER FM](FADER-FM/README.md)** — processeur audio de rendu radio FM (application, plugin VST3,
+> ligne de commande) : EQ, compresseur multibande, AGC, saturation, clipper, limiteur True Peak, AUTO PROCESSING,
+> comparaison A/B, export WAV 16/24 bits et MP3 320 kb/s. Dossier [`FADER-FM/`](FADER-FM).
+
 Téléphone logiciel (softphone) SIP professionnel pour **Windows 10 / 11** : appels réels vers les
 fixes et mobiles via votre opérateur VoIP, appels entrants avec présentation du numéro, contacts,
 historique et tableau de bord, dans une interface sombre premium.
