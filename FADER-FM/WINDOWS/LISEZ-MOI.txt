@@ -1,0 +1,30 @@
+FADER FM - processeur audio de rendu radio FM
+=============================================
+
+DEMARRER
+  1. Double-cliquez sur "FADER FM.exe".
+     Si Windows affiche "Windows a protege votre ordinateur" :
+     Informations complementaires -> Executer quand meme.
+  2. Cliquez sur OUVRIR (ou glissez un fichier MP3 / WAV / FLAC dans la fenetre).
+  3. Choisissez un preset (RADIO FM, SKYROCK INSPIRED, RAP FR, TRAP, VOIX RADIO,
+     MASTERING, ORIGINAL) ou cliquez sur AUTO PROCESSING.
+  4. LECTURE (barre d'espace). Comparez avec A ORIGINAL / B TRAITE (touches A et B).
+     "SONIE EGALE" ramene le son traite au niveau de l'original pour une comparaison honnete.
+  5. EXPORTER : WAV 24 bits, WAV 16 bits ou MP3 320 kb/s.
+
+MP3
+  L'export MP3 utilise LAME (lame.exe, fourni dans ce dossier). Laissez lame.exe
+  a cote de "FADER FM.exe".
+
+PLUGIN VST3
+  Double-cliquez sur INSTALLER-VST3.bat (copie "FADER FM.vst3" dans
+  C:\Program Files\Common Files\VST3), puis relancez votre logiciel audio.
+
+PRESETS PERSONNELS
+  Bouton ENREGISTRER. Fichiers stockes dans : Documents\FADER FM\Presets
+
+LIGNE DE COMMANDE (traitement par lots)
+  faderfm-cli.exe morceau.mp3 sortie.wav --preset "RADIO FM"
+  faderfm-cli.exe morceau.mp3 sortie.mp3 --auto
+  faderfm-cli.exe --analyse morceau.wav
+  faderfm-cli.exe --list

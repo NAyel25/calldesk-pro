@@ -23,16 +23,20 @@ Livré sous trois formes, avec le même moteur :
 
 ## ⬇️ Installer (Windows)
 
-1. Ouvrez la page **Releases** du dépôt → **FADER FM (dernière version)** → téléchargez
-   **`FADER-FM-Windows.zip`**.
-2. Clic droit → **Extraire tout**.
-3. Double-cliquez sur **`FADER FM.exe`** (si Windows affiche « Windows a protégé votre ordinateur » :
-   *Informations complémentaires → Exécuter quand même*).
-4. Plugin VST3 : double-cliquez sur **`INSTALLER-VST3.bat`** dans le même dossier.
+**Le plus simple** : le dossier [`WINDOWS/`](WINDOWS) contient la version prête à l'emploi.
 
-Le ZIP est produit automatiquement par GitHub Actions (`.github/workflows/fader-fm.yml`) sur un
-Windows réel (Visual Studio, MSVC), après passage des tests. Des paquets macOS (app + VST3,
-universels Intel/Apple Silicon) et Linux sont publiés au même endroit.
+1. Sur la page du dépôt : bouton vert **Code → Download ZIP**, puis **Extraire tout**.
+2. Ouvrez **`FADER-FM/WINDOWS`** et double-cliquez sur **`FADER FM.exe`**
+   (si Windows affiche « Windows a protégé votre ordinateur » :
+   *Informations complémentaires → Exécuter quand même*).
+3. Plugin VST3 : double-cliquez sur **`INSTALLER-VST3.bat`** dans le même dossier.
+
+Alternative : page **Releases** → **FADER FM (dernière version)** → `FADER-FM-Windows.zip`
+(également disponibles : `FADER-FM-macOS.zip`, app + VST3 universels Intel/Apple Silicon, et
+`FADER-FM-Linux.tar.gz`).
+
+Ces paquets sont produits automatiquement par GitHub Actions (`.github/workflows/fader-fm.yml`)
+sur un vrai Windows (Visual Studio, MSVC), macOS et Linux, après passage des tests du moteur.
 
 ## Utilisation
 

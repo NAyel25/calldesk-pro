@@ -2,8 +2,8 @@ FADER FM - processeur audio de rendu radio FM
 =============================================
 
 VERSION WINDOWS PRETE A L EMPLOI
-  Sur la page GitHub du depot : Releases -> "FADER FM (derniere version)"
-  -> telechargez FADER-FM-Windows.zip -> Extraire tout -> double-cliquez sur "FADER FM.exe".
+  Ouvrez le dossier WINDOWS et double-cliquez sur "FADER FM.exe".
+  (Aussi disponible sur GitHub : Releases -> "FADER FM (derniere version)" -> FADER-FM-Windows.zip)
 
   Le dossier contient aussi le plugin VST3 (INSTALLER-VST3.bat), l outil en ligne
   de commande faderfm-cli.exe et l encodeur MP3 (lame.exe).

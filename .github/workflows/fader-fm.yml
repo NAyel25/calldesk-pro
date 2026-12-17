@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - "FADER-FM/**"
+      - "!FADER-FM/WINDOWS/**"
       - ".github/workflows/fader-fm.yml"
   workflow_dispatch:
 
