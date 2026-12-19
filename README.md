@@ -96,3 +96,7 @@ l’interface, appel réel vers Asterisk — journal : `RTP envoyés 179 (micro 
 - Installateur **non signé** (avertissement SmartScreen) : voir la signature de code dans le guide d’installation.
 - Construit et testé sous Linux (moteur, application empaquetée, installateur) ; à valider sur un poste
   Windows réel avec l’opérateur choisi avant un déploiement à grande échelle.
+
+## 100 VISAGE STUDIO
+
+Logiciel de création de vêtements 3D et module musique (artistes, pochettes, sorties, promo) : voir [`100-VISAGE-STUDIO/`](100-VISAGE-STUDIO/README.md).
